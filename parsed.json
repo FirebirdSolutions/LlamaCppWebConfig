@@ -1,0 +1,1424 @@
+[
+  {
+    "name": "Misc",
+    "collapsed": true,
+    "options": [
+      {
+        "flag": "-h",
+        "desc": "print usage and exit",
+        "type": "bool",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--version",
+        "desc": "show version and build info",
+        "type": "bool",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--license",
+        "desc": "show source code license and dependencies",
+        "type": "bool",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--completion-bash",
+        "desc": "print source-able bash completion script for llama.cpp",
+        "type": "bool",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "-ot",
+        "desc": "override tensor buffer type",
+        "type": "string",
+        "env": "LLAMA_ARG_OVERRIDE_TENSOR",
+        "placeholder": "<tensor name pattern>=<buffer type>",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--override-kv",
+        "desc": "advanced option to override model metadata by key. to specify multiple overrides, either use comma-separated values. types: int, float, bool, str. example: --override-kv tokenizer.ggml.add_bos_toke...",
+        "type": "string",
+        "placeholder": "KEY=TYPE:VALUE",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--offline",
+        "desc": "Offline mode: forces use of cache, prevents network access",
+        "type": "bool",
+        "env": "LLAMA_OFFLINE",
+        "enabled": false,
+        "value": ""
+      }
+    ]
+  },
+  {
+    "name": "Cache / Checkpoints",
+    "collapsed": true,
+    "options": [
+      {
+        "flag": "-cl",
+        "desc": "show list of models in cache",
+        "type": "bool",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--cache-ram",
+        "desc": "set the maximum cache size in MiB (more info)",
+        "type": "number",
+        "default": "8192, -1 - no limit, 0 - disable",
+        "env": "LLAMA_ARG_CACHE_RAM",
+        "enabled": false,
+        "value": "8192, -1 - no limit, 0 - disable"
+      }
+    ]
+  },
+  {
+    "name": "Logging / Debug",
+    "collapsed": true,
+    "options": [
+      {
+        "flag": "--verbose-prompt",
+        "desc": "print a verbose prompt before generation",
+        "type": "bool",
+        "default": "false",
+        "enabled": false,
+        "value": "false"
+      },
+      {
+        "flag": "--check-tensors",
+        "desc": "check model tensor data for invalid values",
+        "type": "bool",
+        "default": "false",
+        "enabled": false,
+        "value": "false"
+      },
+      {
+        "flag": "--log-disable",
+        "desc": "Log disable",
+        "type": "bool",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--log-file",
+        "desc": "Log to file",
+        "type": "string",
+        "env": "LLAMA_LOG_FILE",
+        "placeholder": "FNAME",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "-v",
+        "desc": "Set verbosity level to infinity (i.e. log all messages, useful for debugging)",
+        "type": "bool",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "-lv",
+        "desc": "Set the verbosity threshold. Messages with a higher verbosity will be ignored. Values:  - 0: generic output  - 1: error  - 2: warning  - 3: info  - 4: debug",
+        "type": "number",
+        "default": "3",
+        "env": "LLAMA_LOG_VERBOSITY",
+        "enabled": false,
+        "value": "3"
+      },
+      {
+        "flag": "--log-prefix",
+        "desc": "Enable prefix in log messages",
+        "type": "bool",
+        "env": "LLAMA_LOG_PREFIX",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--log-timestamps",
+        "desc": "Enable timestamps in log messages",
+        "type": "bool",
+        "env": "LLAMA_LOG_TIMESTAMPS",
+        "enabled": false,
+        "value": ""
+      }
+    ]
+  },
+  {
+    "name": "CPU / Threading",
+    "collapsed": true,
+    "options": [
+      {
+        "flag": "-t",
+        "desc": "number of CPU threads to use during generation",
+        "type": "number",
+        "default": "-1",
+        "env": "LLAMA_ARG_THREADS",
+        "enabled": false,
+        "value": "-1"
+      },
+      {
+        "flag": "-tb",
+        "desc": "number of threads to use during batch and prompt processing",
+        "type": "number",
+        "default": "same as --threads",
+        "enabled": false,
+        "value": "same as --threads"
+      },
+      {
+        "flag": "-C",
+        "desc": "CPU affinity mask: arbitrarily long hex. Complements cpu-range",
+        "type": "number",
+        "default": "\"\"",
+        "enabled": false,
+        "value": "\"\""
+      },
+      {
+        "flag": "-Cr",
+        "desc": "range of CPUs for affinity. Complements --cpu-mask",
+        "type": "string",
+        "placeholder": "lo-hi",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--prio",
+        "desc": "set process/thread priority : low(-1), normal(0), medium(1), high(2), realtime(3)",
+        "type": "number",
+        "default": "0",
+        "enabled": false,
+        "value": "0"
+      },
+      {
+        "flag": "--poll",
+        "desc": "use polling level to wait for work (0 - no polling, default: 50)",
+        "type": "number",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "-Cb",
+        "desc": "CPU affinity mask: arbitrarily long hex. Complements cpu-range-batch",
+        "type": "number",
+        "default": "same as --cpu-mask",
+        "enabled": false,
+        "value": "same as --cpu-mask"
+      },
+      {
+        "flag": "-Crb",
+        "desc": "ranges of CPUs for affinity. Complements --cpu-mask-batch",
+        "type": "string",
+        "placeholder": "lo-hi",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--prio-batch",
+        "desc": "set process/thread priority : 0-normal, 1-medium, 2-high, 3-realtime",
+        "type": "number",
+        "default": "0",
+        "enabled": false,
+        "value": "0"
+      },
+      {
+        "flag": "--numa",
+        "desc": "attempt optimizations that help on some NUMA systems - distribute: spread execution evenly over all nodes - isolate: only spawn threads on CPUs on the node that execution started on - numactl: use ...",
+        "type": "select",
+        "choices": [
+          "distribute",
+          "isolate",
+          "numactl"
+        ],
+        "env": "LLAMA_ARG_NUMA",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--cpu-moe",
+        "desc": "keep all Mixture of Experts (MoE) weights in the CPU",
+        "type": "bool",
+        "env": "LLAMA_ARG_CPU_MOE",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--cpu-moe-draft",
+        "desc": "keep all Mixture of Experts (MoE) weights in the CPU for the draft model",
+        "type": "bool",
+        "env": "LLAMA_ARG_CPU_MOE_DRAFT",
+        "enabled": false,
+        "value": ""
+      }
+    ]
+  },
+  {
+    "name": "Context / Memory",
+    "collapsed": false,
+    "options": [
+      {
+        "flag": "-c",
+        "desc": "size of the prompt context",
+        "type": "number",
+        "default": "0, 0 = loaded from model",
+        "env": "LLAMA_ARG_CTX_SIZE",
+        "enabled": false,
+        "value": "0, 0 = loaded from model"
+      },
+      {
+        "flag": "-b",
+        "desc": "logical maximum batch size",
+        "type": "number",
+        "default": "2048",
+        "env": "LLAMA_ARG_BATCH",
+        "enabled": false,
+        "value": "2048"
+      },
+      {
+        "flag": "-ub",
+        "desc": "physical maximum batch size",
+        "type": "number",
+        "default": "512",
+        "env": "LLAMA_ARG_UBATCH",
+        "enabled": false,
+        "value": "512"
+      },
+      {
+        "flag": "--keep",
+        "desc": "number of tokens to keep from the initial prompt",
+        "type": "number",
+        "default": "0, -1 = all",
+        "enabled": false,
+        "value": "0, -1 = all"
+      },
+      {
+        "flag": "--swa-full",
+        "desc": "use full-size SWA cache  (more info)",
+        "type": "bool",
+        "default": "false",
+        "env": "LLAMA_ARG_SWA_FULL",
+        "enabled": false,
+        "value": "false"
+      },
+      {
+        "flag": "-kvo",
+        "desc": "whether to enable KV cache offloading",
+        "type": "bool",
+        "default": "enabled",
+        "env": "LLAMA_ARG_KV_OFFLOAD",
+        "enabled": false,
+        "value": "enabled"
+      },
+      {
+        "flag": "-ctk",
+        "desc": "KV cache data type for K allowed values: f32, f16, bf16, q8_0, q4_0, q4_1, iq4_nl, q5_0, q5_1",
+        "type": "select",
+        "choices": [
+          "f32",
+          "f16",
+          "bf16",
+          "q8_0",
+          "q4_0",
+          "q4_1",
+          "iq4_nl",
+          "q5_0",
+          "q5_1"
+        ],
+        "default": "f16",
+        "env": "LLAMA_ARG_CACHE_TYPE_K",
+        "enabled": false,
+        "value": "f16"
+      },
+      {
+        "flag": "-ctv",
+        "desc": "KV cache data type for V allowed values: f32, f16, bf16, q8_0, q4_0, q4_1, iq4_nl, q5_0, q5_1",
+        "type": "select",
+        "choices": [
+          "f32",
+          "f16",
+          "bf16",
+          "q8_0",
+          "q4_0",
+          "q4_1",
+          "iq4_nl",
+          "q5_0",
+          "q5_1"
+        ],
+        "default": "f16",
+        "env": "LLAMA_ARG_CACHE_TYPE_V",
+        "enabled": false,
+        "value": "f16"
+      },
+      {
+        "flag": "-dt",
+        "desc": "KV cache defragmentation threshold (DEPRECATED)",
+        "type": "number",
+        "env": "LLAMA_ARG_DEFRAG_THOLD",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--cache-type-k-draft",
+        "desc": "KV cache data type for K for the draft model allowed values: f32, f16, bf16, q8_0, q4_0, q4_1, iq4_nl, q5_0, q5_1",
+        "type": "select",
+        "choices": [
+          "f32",
+          "f16",
+          "bf16",
+          "q8_0",
+          "q4_0",
+          "q4_1",
+          "iq4_nl",
+          "q5_0",
+          "q5_1"
+        ],
+        "default": "f16",
+        "env": "LLAMA_ARG_CACHE_TYPE_K_DRAFT",
+        "enabled": false,
+        "value": "f16"
+      },
+      {
+        "flag": "--cache-type-v-draft",
+        "desc": "KV cache data type for V for the draft model allowed values: f32, f16, bf16, q8_0, q4_0, q4_1, iq4_nl, q5_0, q5_1",
+        "type": "select",
+        "choices": [
+          "f32",
+          "f16",
+          "bf16",
+          "q8_0",
+          "q4_0",
+          "q4_1",
+          "iq4_nl",
+          "q5_0",
+          "q5_1"
+        ],
+        "default": "f16",
+        "env": "LLAMA_ARG_CACHE_TYPE_V_DRAFT",
+        "enabled": false,
+        "value": "f16"
+      },
+      {
+        "flag": "--ctx-checkpoints",
+        "desc": "max number of context checkpoints to create per slot (more info)",
+        "type": "number",
+        "default": "8",
+        "env": "LLAMA_ARG_CTX_CHECKPOINTS",
+        "enabled": false,
+        "value": "8"
+      }
+    ]
+  },
+  {
+    "name": "Generation",
+    "collapsed": true,
+    "options": [
+      {
+        "flag": "-n",
+        "desc": "number of tokens to predict",
+        "type": "number",
+        "default": "-1, -1 = infinity",
+        "env": "LLAMA_ARG_N_PREDICT",
+        "enabled": false,
+        "value": "-1, -1 = infinity"
+      },
+      {
+        "flag": "-np",
+        "desc": "number of parallel sequences to decode",
+        "type": "number",
+        "default": "1",
+        "env": "LLAMA_ARG_N_PARALLEL",
+        "enabled": false,
+        "value": "1"
+      },
+      {
+        "flag": "--ignore-eos",
+        "desc": "ignore end of stream token and continue generating (implies --logit-bias EOS-inf)",
+        "type": "bool",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--grammar",
+        "desc": "BNF-like grammar to constrain generations (see samples in grammars/ dir)",
+        "type": "number",
+        "default": "''",
+        "enabled": false,
+        "value": "''"
+      },
+      {
+        "flag": "--grammar-file",
+        "desc": "file to read grammar from",
+        "type": "string",
+        "placeholder": "FNAME",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "-j",
+        "desc": "JSON schema to constrain generations (https://json-schema.org/), e.g. `{}` for any JSON object For schemas w/ external $refs, use --grammar + example/json_schema_to_grammar.py instead",
+        "type": "string",
+        "placeholder": "SCHEMA",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "-jf",
+        "desc": "File containing a JSON schema to constrain generations (https://json-schema.org/), e.g. `{}` for any JSON object For schemas w/ external $refs, use --grammar + example/json_schema_to_grammar.py ins...",
+        "type": "string",
+        "placeholder": "FILE",
+        "enabled": false,
+        "value": ""
+      }
+    ]
+  },
+  {
+    "name": "Chat / Conversation",
+    "collapsed": true,
+    "options": [
+      {
+        "flag": "-p",
+        "desc": "prompt to start generation with; for system message, use -sys",
+        "type": "string",
+        "placeholder": "PROMPT",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "-sys",
+        "desc": "system prompt to use with model (if applicable, depending on chat template)",
+        "type": "string",
+        "placeholder": "PROMPT",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--system-prompt-file",
+        "desc": "a file containing the system prompt",
+        "type": "number",
+        "default": "none",
+        "enabled": false,
+        "value": "none"
+      },
+      {
+        "flag": "-r",
+        "desc": "halt generation at PROMPT, return control in interactive mode",
+        "type": "string",
+        "placeholder": "PROMPT",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "-cnv",
+        "desc": "whether to run in conversation mode: - does not print special tokens and suffix/prefix - interactive mode is also enabled",
+        "type": "bool",
+        "default": "auto enabled if chat template is available",
+        "enabled": false,
+        "value": "auto enabled if chat template is available"
+      },
+      {
+        "flag": "-st",
+        "desc": "run conversation for a single turn only, then exit when done will not be interactive if first turn is predefined with --prompt",
+        "type": "bool",
+        "default": "false",
+        "enabled": false,
+        "value": "false"
+      },
+      {
+        "flag": "--chat-template-kwargs",
+        "desc": "sets additional params for the json template parser, must be a valid json object string, e.g. '{\"key1\":\"value1\",\"key2\":\"value2\"}'",
+        "type": "select",
+        "choices": [
+          "key1:value1",
+          "key2:value2"
+        ],
+        "env": "LLAMA_CHAT_TEMPLATE_KWARGS",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--reasoning-format",
+        "desc": "controls whether thought tags are allowed and/or extracted from the response, and in which format they're returned; one of: - none: leaves thoughts unparsed in `message.content` - deepseek: puts th...",
+        "type": "select",
+        "choices": [
+          "none",
+          "deepseek",
+          "deepseek-legacy"
+        ],
+        "default": "auto",
+        "env": "LLAMA_ARG_THINK",
+        "enabled": false,
+        "value": "auto"
+      },
+      {
+        "flag": "--reasoning-budget",
+        "desc": "controls the amount of thinking allowed; currently only one of: -1 for unrestricted thinking budget, or 0 to disable thinking",
+        "type": "select",
+        "choices": [
+          "-1 for unrestricted thinking budget",
+          "or 0 to disable thinking"
+        ],
+        "default": "-1",
+        "env": "LLAMA_ARG_THINK_BUDGET",
+        "enabled": false,
+        "value": "-1"
+      },
+      {
+        "flag": "--chat-template",
+        "desc": "set custom jinja chat template  if suffix/prefix are specified, template will be disabled only commonly used templates are accepted (unless --jinja is set before this flag): list of built-in templa...",
+        "type": "number",
+        "default": "template taken from model's metadata",
+        "env": "LLAMA_ARG_CHAT_TEMPLATE",
+        "enabled": false,
+        "value": "template taken from model's metadata"
+      },
+      {
+        "flag": "--chat-template-file",
+        "desc": "set custom jinja chat template file  if suffix/prefix are specified, template will be disabled only commonly used templates are accepted (unless --jinja is set before this flag): list of built-in t...",
+        "type": "number",
+        "default": "template taken from model's metadata",
+        "env": "LLAMA_ARG_CHAT_TEMPLATE_FILE",
+        "enabled": false,
+        "value": "template taken from model's metadata"
+      }
+    ]
+  },
+  {
+    "name": "Input / Output",
+    "collapsed": true,
+    "options": [
+      {
+        "flag": "-f",
+        "desc": "a file containing the prompt",
+        "type": "number",
+        "default": "none",
+        "enabled": false,
+        "value": "none"
+      },
+      {
+        "flag": "-bf",
+        "desc": "binary file containing the prompt",
+        "type": "number",
+        "default": "none",
+        "enabled": false,
+        "value": "none"
+      },
+      {
+        "flag": "-e",
+        "desc": "whether to process escapes sequences (\\n, \\r, \\t, \\', \\\", \\\\)",
+        "type": "bool",
+        "default": "true",
+        "enabled": false,
+        "value": "true"
+      },
+      {
+        "flag": "-sp",
+        "desc": "special tokens output enabled",
+        "type": "bool",
+        "default": "false",
+        "enabled": false,
+        "value": "false"
+      },
+      {
+        "flag": "-mli",
+        "desc": "allows you to write or paste multiple lines without ending each in '\\'",
+        "type": "bool",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--simple-io",
+        "desc": "use basic IO for better compatibility in subprocesses and limited consoles",
+        "type": "bool",
+        "enabled": false,
+        "value": ""
+      }
+    ]
+  },
+  {
+    "name": "RoPE / Context Scaling",
+    "collapsed": true,
+    "options": [
+      {
+        "flag": "--rope-scaling",
+        "desc": "RoPE frequency scaling method, defaults to linear unless specified by the model",
+        "type": "select",
+        "choices": [
+          "none",
+          "linear",
+          "yarn"
+        ],
+        "env": "LLAMA_ARG_ROPE_SCALING_TYPE",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--rope-scale",
+        "desc": "RoPE context scaling factor, expands context by a factor of N",
+        "type": "number",
+        "env": "LLAMA_ARG_ROPE_SCALE",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--rope-freq-base",
+        "desc": "RoPE base frequency, used by NTK-aware scaling",
+        "type": "number",
+        "default": "loaded from model",
+        "env": "LLAMA_ARG_ROPE_FREQ_BASE",
+        "enabled": false,
+        "value": "loaded from model"
+      },
+      {
+        "flag": "--rope-freq-scale",
+        "desc": "RoPE frequency scaling factor, expands context by a factor of 1/N",
+        "type": "number",
+        "env": "LLAMA_ARG_ROPE_FREQ_SCALE",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--yarn-orig-ctx",
+        "desc": "YaRN: original context size of model",
+        "type": "number",
+        "default": "0 = model training context size",
+        "env": "LLAMA_ARG_YARN_ORIG_CTX",
+        "enabled": false,
+        "value": "0 = model training context size"
+      },
+      {
+        "flag": "--yarn-ext-factor",
+        "desc": "YaRN: extrapolation mix factor",
+        "type": "select",
+        "choices": [
+          "auto",
+          "on",
+          "off"
+        ],
+        "default": "-1.0, 0.0 = full interpolation",
+        "env": "LLAMA_ARG_YARN_EXT_FACTOR",
+        "enabled": false,
+        "value": "-1.0, 0.0 = full interpolation"
+      },
+      {
+        "flag": "--yarn-attn-factor",
+        "desc": "YaRN: scale sqrt(t) or attention magnitude",
+        "type": "select",
+        "choices": [
+          "auto",
+          "on",
+          "off"
+        ],
+        "default": "-1.0",
+        "env": "LLAMA_ARG_YARN_ATTN_FACTOR",
+        "enabled": false,
+        "value": "-1.0"
+      },
+      {
+        "flag": "--yarn-beta-slow",
+        "desc": "YaRN: high correction dim or alpha",
+        "type": "number",
+        "default": "-1.0",
+        "env": "LLAMA_ARG_YARN_BETA_SLOW",
+        "enabled": false,
+        "value": "-1.0"
+      },
+      {
+        "flag": "--yarn-beta-fast",
+        "desc": "YaRN: low correction dim or beta",
+        "type": "select",
+        "choices": [
+          "auto",
+          "on",
+          "off"
+        ],
+        "default": "-1.0",
+        "env": "LLAMA_ARG_YARN_BETA_FAST",
+        "enabled": false,
+        "value": "-1.0"
+      }
+    ]
+  },
+  {
+    "name": "GPU / Hardware",
+    "collapsed": false,
+    "options": [
+      {
+        "flag": "-nr",
+        "desc": "whether to enable weight repacking",
+        "type": "bool",
+        "default": "enabled",
+        "env": "LLAMA_ARG_REPACK",
+        "enabled": false,
+        "value": "enabled"
+      },
+      {
+        "flag": "--no-host",
+        "desc": "bypass host buffer allowing extra buffers to be used",
+        "type": "bool",
+        "env": "LLAMA_ARG_NO_HOST",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--mlock",
+        "desc": "force system to keep model in RAM rather than swapping or compressing",
+        "type": "bool",
+        "env": "LLAMA_ARG_MLOCK",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "-dio",
+        "desc": "use DirectIO if available. Takes precedence over --mmap",
+        "type": "bool",
+        "default": "enabled",
+        "env": "LLAMA_ARG_DIO",
+        "enabled": false,
+        "value": "enabled"
+      },
+      {
+        "flag": "-dev",
+        "desc": "comma-separated list of devices to use for offloading (none = don't offload) use --list-devices to see a list of available devices",
+        "type": "string",
+        "env": "LLAMA_ARG_DEVICE",
+        "placeholder": "<dev1",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--list-devices",
+        "desc": "print list of available devices and exit",
+        "type": "bool",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--n-cpu-moe",
+        "desc": "keep the Mixture of Experts (MoE) weights of the first N layers in the CPU",
+        "type": "number",
+        "env": "LLAMA_ARG_N_CPU_MOE",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "-ngl",
+        "desc": "max. number of layers to store in VRAM, either an exact number, 'auto', or 'all'",
+        "type": "select",
+        "choices": [
+          "auto",
+          "all"
+        ],
+        "default": "auto",
+        "env": "LLAMA_ARG_N_GPU_LAYERS",
+        "enabled": false,
+        "value": "auto"
+      },
+      {
+        "flag": "-sm",
+        "desc": "how to split the model across multiple GPUs, one of: - none: use one GPU only - layer (default): split layers and KV across GPUs - row: split rows across GPUs",
+        "type": "select",
+        "choices": [
+          "none",
+          "layer",
+          "row"
+        ],
+        "env": "LLAMA_ARG_SPLIT_MODE",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "-ts",
+        "desc": "fraction of the model to offload to each GPU, comma-separated list of proportions, e.g. 3,1",
+        "type": "string",
+        "env": "LLAMA_ARG_TENSOR_SPLIT",
+        "placeholder": "N0",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "-mg",
+        "desc": "the GPU to use for the model (with split-mode = none), or for intermediate results and KV (with split-mode = row)",
+        "type": "number",
+        "default": "0",
+        "env": "LLAMA_ARG_MAIN_GPU",
+        "enabled": false,
+        "value": "0"
+      },
+      {
+        "flag": "--fit-target",
+        "desc": "target margin per device for --fit, comma-separated list of values, single value is broadcast across all devices, default: 1024",
+        "type": "number",
+        "env": "LLAMA_ARG_FIT_TARGET",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--fit-ctx",
+        "desc": "minimum ctx size that can be set by --fit option, default: 4096",
+        "type": "number",
+        "env": "LLAMA_ARG_FIT_CTX",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--device-draft",
+        "desc": "comma-separated list of devices to use for offloading the draft model (none = don't offload) use --list-devices to see a list of available devices",
+        "type": "string",
+        "placeholder": "<dev1",
+        "enabled": false,
+        "value": ""
+      }
+    ]
+  },
+  {
+    "name": "Model",
+    "collapsed": false,
+    "options": [
+      {
+        "flag": "--lora",
+        "desc": "path to LoRA adapter (use comma-separated values to load multiple adapters)",
+        "type": "string",
+        "placeholder": "FNAME",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--lora-scaled",
+        "desc": "path to LoRA adapter with user defined scaling (format: FNAME:SCALE,...) note: use comma-separated values",
+        "type": "string",
+        "placeholder": "FNAME:SCALE",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--control-vector",
+        "desc": "add a control vector note: use comma-separated values to add multiple control vectors",
+        "type": "string",
+        "placeholder": "FNAME",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--control-vector-scaled",
+        "desc": "add a control vector with user defined scaling SCALE note: use comma-separated values (format: FNAME:SCALE,...)",
+        "type": "string",
+        "placeholder": "FNAME:SCALE",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--control-vector-layer-range",
+        "desc": "layer range to apply the control vector(s) to, start and end inclusive",
+        "type": "string",
+        "placeholder": "START END",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "-m",
+        "desc": "model path to load",
+        "type": "string",
+        "env": "LLAMA_ARG_MODEL",
+        "placeholder": "FNAME",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "-mu",
+        "desc": "model download url",
+        "type": "number",
+        "default": "unused",
+        "env": "LLAMA_ARG_MODEL_URL",
+        "enabled": false,
+        "value": "unused"
+      },
+      {
+        "flag": "-dr",
+        "desc": "Docker Hub model repository. repo is optional, default to ai/. quant is optional, default to :latest. example: gemma3",
+        "type": "number",
+        "default": "unused",
+        "env": "LLAMA_ARG_DOCKER_REPO",
+        "enabled": false,
+        "value": "unused"
+      },
+      {
+        "flag": "-hf",
+        "desc": "Hugging Face model repository; quant is optional, case-insensitive, default to Q4_K_M, or falls back to the first file in the repo if Q4_K_M doesn't exist. mmproj is also downloaded automatically i...",
+        "type": "number",
+        "default": "unused",
+        "env": "LLAMA_ARG_HF_REPO",
+        "enabled": false,
+        "value": "unused"
+      },
+      {
+        "flag": "-hfd",
+        "desc": "Same as --hf-repo, but for the draft model",
+        "type": "number",
+        "default": "unused",
+        "env": "LLAMA_ARG_HFD_REPO",
+        "enabled": false,
+        "value": "unused"
+      },
+      {
+        "flag": "-hff",
+        "desc": "Hugging Face model file. If specified, it will override the quant in --hf-repo",
+        "type": "number",
+        "default": "unused",
+        "env": "LLAMA_ARG_HF_FILE",
+        "enabled": false,
+        "value": "unused"
+      },
+      {
+        "flag": "-hfv",
+        "desc": "Hugging Face model repository for the vocoder model",
+        "type": "number",
+        "default": "unused",
+        "env": "LLAMA_ARG_HF_REPO_V",
+        "enabled": false,
+        "value": "unused"
+      },
+      {
+        "flag": "--hf-file-v",
+        "desc": "Hugging Face model file for the vocoder model",
+        "type": "number",
+        "default": "unused",
+        "env": "LLAMA_ARG_HF_FILE_V",
+        "enabled": false,
+        "value": "unused"
+      },
+      {
+        "flag": "-hft",
+        "desc": "Hugging Face access token",
+        "type": "number",
+        "default": "value from HF_TOKEN environment variable",
+        "env": "HF_TOKEN",
+        "enabled": false,
+        "value": "value from HF_TOKEN environment variable"
+      }
+    ]
+  },
+  {
+    "name": "Sampling",
+    "collapsed": false,
+    "options": [
+      {
+        "flag": "--samplers",
+        "desc": "samplers that will be used for generation in the order, separated by ';'",
+        "type": "number",
+        "default": "penalties;dry;top_n_sigma;top_k;typ_p;top_p;min_p;xtc;temperature",
+        "enabled": false,
+        "value": "penalties;dry;top_n_sigma;top_k;typ_p;top_p;min_p;xtc;temperature"
+      },
+      {
+        "flag": "-s",
+        "desc": "RNG seed",
+        "type": "number",
+        "default": "-1, use random seed for -1",
+        "enabled": false,
+        "value": "-1, use random seed for -1"
+      },
+      {
+        "flag": "--sampling-seq",
+        "desc": "simplified sequence for samplers that will be used",
+        "type": "number",
+        "default": "edskypmxt",
+        "enabled": false,
+        "value": "edskypmxt"
+      },
+      {
+        "flag": "--temp",
+        "desc": "temperature",
+        "type": "number",
+        "default": "0.8",
+        "enabled": false,
+        "value": "0.8"
+      },
+      {
+        "flag": "--top-k",
+        "desc": "top-k sampling",
+        "type": "number",
+        "default": "40, 0 = disabled",
+        "env": "LLAMA_ARG_TOP_K",
+        "enabled": false,
+        "value": "40, 0 = disabled"
+      },
+      {
+        "flag": "--top-p",
+        "desc": "top-p sampling",
+        "type": "number",
+        "default": "0.9, 1.0 = disabled",
+        "enabled": false,
+        "value": "0.9, 1.0 = disabled"
+      },
+      {
+        "flag": "--min-p",
+        "desc": "min-p sampling",
+        "type": "number",
+        "default": "0.1, 0.0 = disabled",
+        "enabled": false,
+        "value": "0.1, 0.0 = disabled"
+      },
+      {
+        "flag": "--adaptive-target",
+        "desc": "adaptive-p: select tokens near this probability (valid range 0.0 to 1.0; negative = disabled)",
+        "type": "number",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--adaptive-decay",
+        "desc": "adaptive-p: EMA decay for adaptation; effective history length ≈ 1/(1-decay) tokens (valid range 0.0 - 0.99)",
+        "type": "number",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--top-nsigma",
+        "desc": "top-n-sigma sampling",
+        "type": "number",
+        "default": "-1.0, -1.0 = disabled",
+        "enabled": false,
+        "value": "-1.0, -1.0 = disabled"
+      },
+      {
+        "flag": "--xtc-probability",
+        "desc": "xtc probability",
+        "type": "number",
+        "default": "0.0, 0.0 = disabled",
+        "enabled": false,
+        "value": "0.0, 0.0 = disabled"
+      },
+      {
+        "flag": "--xtc-threshold",
+        "desc": "xtc threshold",
+        "type": "number",
+        "default": "0.1, 1.0 = disabled",
+        "enabled": false,
+        "value": "0.1, 1.0 = disabled"
+      },
+      {
+        "flag": "--typical",
+        "desc": "locally typical sampling, parameter p",
+        "type": "number",
+        "default": "1.0, 1.0 = disabled",
+        "enabled": false,
+        "value": "1.0, 1.0 = disabled"
+      },
+      {
+        "flag": "--repeat-last-n",
+        "desc": "last n tokens to consider for penalize",
+        "type": "number",
+        "default": "64, 0 = disabled, -1 = ctx_size",
+        "enabled": false,
+        "value": "64, 0 = disabled, -1 = ctx_size"
+      },
+      {
+        "flag": "--repeat-penalty",
+        "desc": "penalize repeat sequence of tokens",
+        "type": "number",
+        "default": "1.0, 1.0 = disabled",
+        "enabled": false,
+        "value": "1.0, 1.0 = disabled"
+      },
+      {
+        "flag": "--presence-penalty",
+        "desc": "repeat alpha presence penalty",
+        "type": "number",
+        "default": "0.0, 0.0 = disabled",
+        "enabled": false,
+        "value": "0.0, 0.0 = disabled"
+      },
+      {
+        "flag": "--frequency-penalty",
+        "desc": "repeat alpha frequency penalty",
+        "type": "number",
+        "default": "0.0, 0.0 = disabled",
+        "enabled": false,
+        "value": "0.0, 0.0 = disabled"
+      },
+      {
+        "flag": "--dynatemp-range",
+        "desc": "dynamic temperature range",
+        "type": "number",
+        "default": "0.0, 0.0 = disabled",
+        "enabled": false,
+        "value": "0.0, 0.0 = disabled"
+      },
+      {
+        "flag": "--dynatemp-exp",
+        "desc": "dynamic temperature exponent",
+        "type": "number",
+        "default": "1.0",
+        "enabled": false,
+        "value": "1.0"
+      },
+      {
+        "flag": "--mirostat",
+        "desc": "use Mirostat sampling. Top K, Nucleus and Locally Typical samplers are ignored if used.",
+        "type": "select",
+        "choices": [
+          "0",
+          "1",
+          "2"
+        ],
+        "default": "0, 0 = disabled, 1 = Mirostat, 2 = Mirostat 2.0",
+        "enabled": false,
+        "value": "0, 0 = disabled, 1 = Mirostat, 2 = Mirostat 2.0"
+      },
+      {
+        "flag": "--mirostat-lr",
+        "desc": "Mirostat learning rate, parameter eta",
+        "type": "number",
+        "default": "0.1",
+        "enabled": false,
+        "value": "0.1"
+      },
+      {
+        "flag": "--mirostat-ent",
+        "desc": "Mirostat target entropy, parameter tau",
+        "type": "number",
+        "default": "5.0",
+        "enabled": false,
+        "value": "5.0"
+      },
+      {
+        "flag": "-l",
+        "desc": "modifies the likelihood of token appearing in the completion, i.e. `--logit-bias 15043+1` to increase likelihood of token ' Hello', or `--logit-bias 15043-1` to decrease likelihood of token ' Hello'",
+        "type": "string",
+        "placeholder": "TOKEN_ID(+/-)BIAS",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "-bs",
+        "desc": "enable backend sampling (experimental)",
+        "type": "bool",
+        "default": "disabled",
+        "env": "LLAMA_ARG_BACKEND_SAMPLING",
+        "enabled": false,
+        "value": "disabled"
+      }
+    ]
+  },
+  {
+    "name": "DRY Sampling",
+    "collapsed": true,
+    "options": [
+      {
+        "flag": "--dry-multiplier",
+        "desc": "set DRY sampling multiplier",
+        "type": "number",
+        "default": "0.0, 0.0 = disabled",
+        "enabled": false,
+        "value": "0.0, 0.0 = disabled"
+      },
+      {
+        "flag": "--dry-base",
+        "desc": "set DRY sampling base value",
+        "type": "number",
+        "default": "1.75",
+        "enabled": false,
+        "value": "1.75"
+      },
+      {
+        "flag": "--dry-allowed-length",
+        "desc": "set allowed length for DRY sampling",
+        "type": "number",
+        "default": "2",
+        "enabled": false,
+        "value": "2"
+      },
+      {
+        "flag": "--dry-penalty-last-n",
+        "desc": "set DRY penalty for the last n tokens",
+        "type": "number",
+        "default": "-1, 0 = disable, -1 = context size",
+        "enabled": false,
+        "value": "-1, 0 = disable, -1 = context size"
+      },
+      {
+        "flag": "--dry-sequence-breaker",
+        "desc": "add sequence breaker for DRY sampling, clearing out default breakers ('\\n', ':', '\"', '*') in the process; use \"none\" to not use any sequence breakers",
+        "type": "select",
+        "choices": [
+          "\\n",
+          ":",
+          ""
+        ],
+        "enabled": false,
+        "value": ""
+      }
+    ]
+  },
+  {
+    "name": "Multimodal",
+    "collapsed": true,
+    "options": [
+      {
+        "flag": "-mm",
+        "desc": "path to a multimodal projector file. see tools/mtmd/README.md note: if -hf is used, this argument can be omitted",
+        "type": "string",
+        "env": "LLAMA_ARG_MMPROJ",
+        "placeholder": "FILE",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "-mmu",
+        "desc": "URL to a multimodal projector file. see tools/mtmd/README.md",
+        "type": "string",
+        "env": "LLAMA_ARG_MMPROJ_URL",
+        "placeholder": "URL",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--image",
+        "desc": "path to an image or audio file. use with multimodal models, use comma-separated values for multiple files",
+        "type": "string",
+        "placeholder": "FILE",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--image-min-tokens",
+        "desc": "minimum number of tokens each image can take, only used by vision models with dynamic resolution",
+        "type": "number",
+        "default": "read from model",
+        "env": "LLAMA_ARG_IMAGE_MIN_TOKENS",
+        "enabled": false,
+        "value": "read from model"
+      },
+      {
+        "flag": "--image-max-tokens",
+        "desc": "maximum number of tokens each image can take, only used by vision models with dynamic resolution",
+        "type": "number",
+        "default": "read from model",
+        "env": "LLAMA_ARG_IMAGE_MAX_TOKENS",
+        "enabled": false,
+        "value": "read from model"
+      }
+    ]
+  },
+  {
+    "name": "Speculative Decoding",
+    "collapsed": true,
+    "options": [
+      {
+        "flag": "-otd",
+        "desc": "override tensor buffer type for draft model",
+        "type": "string",
+        "placeholder": "<tensor name pattern>=<buffer type>",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--n-cpu-moe-draft",
+        "desc": "keep the Mixture of Experts (MoE) weights of the first N layers in the CPU for the draft model",
+        "type": "number",
+        "env": "LLAMA_ARG_N_CPU_MOE_DRAFT",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--draft-max",
+        "desc": "number of tokens to draft for speculative decoding",
+        "type": "number",
+        "default": "16",
+        "env": "LLAMA_ARG_DRAFT_MAX",
+        "enabled": false,
+        "value": "16"
+      },
+      {
+        "flag": "--draft-n-min",
+        "desc": "minimum number of draft tokens to use for speculative decoding",
+        "type": "number",
+        "default": "0",
+        "env": "LLAMA_ARG_DRAFT_MIN",
+        "enabled": false,
+        "value": "0"
+      },
+      {
+        "flag": "--draft-p-min",
+        "desc": "minimum speculative decoding probability (greedy)",
+        "type": "number",
+        "default": "0.8",
+        "env": "LLAMA_ARG_DRAFT_P_MIN",
+        "enabled": false,
+        "value": "0.8"
+      },
+      {
+        "flag": "-cd",
+        "desc": "size of the prompt context for the draft model",
+        "type": "number",
+        "default": "0, 0 = loaded from model",
+        "env": "LLAMA_ARG_CTX_SIZE_DRAFT",
+        "enabled": false,
+        "value": "0, 0 = loaded from model"
+      },
+      {
+        "flag": "--n-gpu-layers-draft",
+        "desc": "max. number of draft model layers to store in VRAM, either an exact number, 'auto', or 'all'",
+        "type": "select",
+        "choices": [
+          "auto",
+          "all"
+        ],
+        "default": "auto",
+        "env": "LLAMA_ARG_N_GPU_LAYERS_DRAFT",
+        "enabled": false,
+        "value": "auto"
+      },
+      {
+        "flag": "-md",
+        "desc": "draft model for speculative decoding",
+        "type": "number",
+        "default": "unused",
+        "env": "LLAMA_ARG_MODEL_DRAFT",
+        "enabled": false,
+        "value": "unused"
+      },
+      {
+        "flag": "--spec-replace",
+        "desc": "translate the string in TARGET into DRAFT if the draft model and main model are not compatible",
+        "type": "string",
+        "placeholder": "TARGET DRAFT",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--gpt-oss-20b-default",
+        "desc": "use gpt-oss-20b (note: can download weights from the internet)",
+        "type": "bool",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--gpt-oss-120b-default",
+        "desc": "use gpt-oss-120b (note: can download weights from the internet)",
+        "type": "bool",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--vision-gemma-4b-default",
+        "desc": "use Gemma 3 4B QAT (note: can download weights from the internet)",
+        "type": "bool",
+        "enabled": false,
+        "value": ""
+      },
+      {
+        "flag": "--vision-gemma-12b-default",
+        "desc": "use Gemma 3 12B QAT (note: can download weights from the internet)",
+        "type": "bool",
+        "enabled": false,
+        "value": ""
+      }
+    ]
+  }
+]

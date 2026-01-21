@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>llama.cpp Command Builder - Build CLI & Server Commands</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Interactive web tool to build llama.cpp CLI and server command strings. 211 options across 17 domains, presets, Docker Compose import, and multiple output formats.">
+    <meta name="keywords" content="llama.cpp, llama-cli, llama-server, LLM, command builder, CLI generator, AI, machine learning, GGUF, local AI">
+    <meta name="author" content="LlamaCppWebConfig">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://firebirdsolutions.github.io/LlamaCppWebConfig/">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://firebirdsolutions.github.io/LlamaCppWebConfig/">
+    <meta property="og:title" content="llama.cpp Command Builder">
+    <meta property="og:description" content="Interactive tool to build llama.cpp CLI and server commands. 211 options, presets, Docker Compose import, multiple output formats.">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:url" content="https://firebirdsolutions.github.io/LlamaCppWebConfig/">
+    <meta name="twitter:title" content="llama.cpp Command Builder">
+    <meta name="twitter:description" content="Interactive tool to build llama.cpp CLI and server commands. 211 options, presets, Docker Compose import, multiple output formats.">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦙</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: { 900: '#0f0f1a', 800: '#1a1a2e', 700: '#16213e', 600: '#0f3460' },
+                        accent: { DEFAULT: '#e94560', hover: '#d63d56' },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        [x-cloak] { display: none !important; }
+        .collapsed { display: none; }
+    </style>
+</head>
+<body class="bg-dark-800 text-gray-200 min-h-screen font-sans">
+    <div class="max-w-7xl mx-auto p-4" x-data="llamaBuilder()">
+        <!-- Header -->
+        <header class="text-center mb-4">
+            <h1 class="text-2xl font-bold bg-gradient-to-r from-accent to-pink-400 bg-clip-text text-transparent">llama.cpp Command Builder</h1>
+            <p class="text-gray-400 text-sm">Build your llama-cli command string with ease</p>
+        </header>
+
+        <!-- Command Output -->
+        <div class="bg-black/80 border border-gray-700 rounded-lg p-3 mb-4 sticky top-2 z-50 backdrop-blur">
+            <div class="flex border-b border-gray-700 mb-2">
+                <button
+                    class="px-3 py-1.5 text-xs transition-colors border-b-2 -mb-px"
+                    :class="outputTab === 'cmd' ? 'text-accent border-accent' : 'text-gray-400 border-transparent hover:text-gray-200'"
+                    @click="outputTab = 'cmd'">Command</button>
+                <button
+                    class="px-3 py-1.5 text-xs transition-colors border-b-2 -mb-px"
+                    :class="outputTab === 'env' ? 'text-accent border-accent' : 'text-gray-400 border-transparent hover:text-gray-200'"
+                    @click="outputTab = 'env'">Env Vars</button>
+                <button
+                    class="px-3 py-1.5 text-xs transition-colors border-b-2 -mb-px"
+                    :class="outputTab === 'docker' ? 'text-accent border-accent' : 'text-gray-400 border-transparent hover:text-gray-200'"
+                    @click="outputTab = 'docker'">Dockerfile</button>
+            </div>
+            <pre class="font-mono text-xs text-green-400 whitespace-pre-wrap break-all max-h-36 overflow-y-auto mb-2" x-text="getOutput()"></pre>
+            <div class="flex gap-2 items-center flex-wrap">
+                <button @click="copyOutput()" class="bg-accent hover:bg-accent-hover text-white text-xs px-3 py-1.5 rounded transition-colors">Copy</button>
+                <button @click="resetAll()" class="border border-gray-600 hover:border-accent text-gray-400 hover:text-white text-xs px-3 py-1.5 rounded transition-colors">Reset</button>
+                <template x-if="outputTab === 'cmd'">
+                    <div class="flex items-center gap-2">
+                        <span class="text-gray-500 text-xs">Format:</span>
+                        <select x-model="outputFormat" class="bg-dark-700 border border-gray-600 text-gray-200 text-xs px-2 py-1 rounded focus:border-accent focus:outline-none">
+                            <option value="bash">Bash (multi-line)</option>
+                            <option value="oneline">One line</option>
+                            <option value="cmd">Windows CMD</option>
+                            <option value="powershell">PowerShell</option>
+                        </select>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- Search and Import -->
+        <div class="flex gap-2 mb-4">
+            <input
+                type="text"
+                x-model="search"
+                placeholder="Search options... (e.g. attention, gpu, temperature)"
+                class="flex-1 bg-dark-700 border border-gray-600 text-gray-200 text-sm px-3 py-2 rounded-lg focus:border-accent focus:outline-none placeholder:text-gray-500">
+            <button
+                @click="showImport = !showImport"
+                class="px-3 py-2 text-sm border rounded-lg transition-colors"
+                :class="showImport ? 'bg-accent border-accent text-white' : 'border-gray-600 text-gray-400 hover:border-accent hover:text-white'">
+                Import
+            </button>
+        </div>
+
+        <!-- Import Panel -->
+        <div x-show="showImport" x-cloak class="mb-4 bg-dark-700 border border-gray-700 rounded-lg p-3">
+            <p class="text-xs text-gray-400 mb-2">Paste an existing llama-cli command to import settings:</p>
+            <textarea
+                x-model="importText"
+                placeholder="llama-cli -m model.gguf -c 4096 -ngl auto --temp 0.7"
+                class="w-full bg-dark-800 border border-gray-600 text-gray-200 text-sm px-3 py-2 rounded-lg focus:border-accent focus:outline-none placeholder:text-gray-500 font-mono h-20 resize-none"></textarea>
+            <div class="flex gap-2 mt-2">
+                <button
+                    @click="parseImport()"
+                    class="bg-accent hover:bg-accent-hover text-white text-xs px-3 py-1.5 rounded transition-colors">
+                    Apply
+                </button>
+                <button
+                    @click="showImport = false; importText = ''"
+                    class="border border-gray-600 hover:border-accent text-gray-400 hover:text-white text-xs px-3 py-1.5 rounded transition-colors">
+                    Cancel
+                </button>
+                <span x-show="importResult" x-text="importResult" class="text-xs text-green-400 ml-2 self-center"></span>
+            </div>
+        </div>
+
+        <!-- Presets -->
+        <div class="flex gap-1.5 flex-wrap mb-4" x-show="!search">
+            <template x-for="preset in presets" :key="preset.name">
+                <button
+                    class="text-xs px-3 py-1.5 rounded border transition-all"
+                    :class="activePreset === preset.name
+                        ? 'bg-accent border-accent text-white'
+                        : 'bg-dark-600 border-gray-600 text-gray-300 hover:border-accent'"
+                    @click="applyPreset(preset)"
+                    x-text="preset.name">
+                </button>
+            </template>
+        </div>
+
+        <!-- Domains Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 items-start">
+            <template x-for="domain in domains" :key="domain.name">
+                <div class="bg-dark-700 border border-gray-700 rounded-lg overflow-hidden" x-show="domainHasMatches(domain)">
+                    <!-- Domain Header -->
+                    <div
+                        class="bg-dark-600 px-3 py-2 flex justify-between items-center cursor-pointer hover:bg-dark-600/80 transition-colors"
+                        @click="domain.collapsed = !domain.collapsed">
+                        <h2 class="text-sm font-semibold" x-text="domain.name"></h2>
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="bg-accent text-white text-xs px-2 py-0.5 rounded-full"
+                                x-show="getActiveCount(domain) > 0"
+                                x-text="getActiveCount(domain)"></span>
+                            <svg class="w-4 h-4 text-gray-400 transition-transform" :class="{ 'rotate-180': !domain.collapsed }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <!-- Domain Content -->
+                    <div class="px-3 py-2 space-y-1" :class="{ 'collapsed': domain.collapsed && !search }">
+                        <template x-for="opt in domain.options" :key="opt.flag">
+                            <div class="py-1.5 border-b border-gray-700/50 last:border-0" x-show="matchesSearch(opt)">
+                                <div class="flex items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        :id="opt.flag"
+                                        x-model="opt.enabled"
+                                        @change="activePreset = null; _v++"
+                                        class="w-4 h-4 rounded border-gray-600 bg-dark-800 text-accent focus:ring-accent focus:ring-offset-0">
+                                    <label :for="opt.flag" class="font-mono text-xs text-green-400 cursor-pointer" x-text="opt.flag"></label>
+                                </div>
+                                <p class="text-xs text-gray-500 ml-6 mt-0.5 line-clamp-2">
+                                    <span x-text="opt.desc"></span>
+                                    <a x-show="opt.moreInfoUrl" :href="opt.moreInfoUrl" target="_blank" class="text-accent hover:underline ml-1">(more info)</a>
+                                </p>
+                                <div class="ml-6 mt-1" x-show="opt.enabled && opt.type !== 'bool'">
+                                    <template x-if="opt.type === 'select'">
+                                        <select
+                                            x-model="opt.value"
+                                            @change="activePreset = null; _v++"
+                                            class="bg-dark-800 border border-gray-600 text-gray-200 text-xs px-2 py-1 rounded w-44 focus:border-accent focus:outline-none">
+                                            <template x-for="choice in opt.choices" :key="choice">
+                                                <option :value="choice" x-text="choice"></option>
+                                            </template>
+                                        </select>
+                                    </template>
+                                    <template x-if="opt.type === 'number'">
+                                        <input
+                                            type="number"
+                                            x-model="opt.value"
+                                            :placeholder="opt.default"
+                                            @input="activePreset = null; _v++"
+                                            class="bg-dark-800 border border-gray-600 text-gray-200 text-xs px-2 py-1 rounded w-44 focus:border-accent focus:outline-none placeholder:text-gray-600">
+                                    </template>
+                                    <template x-if="opt.type === 'string'">
+                                        <input
+                                            type="text"
+                                            x-model="opt.value"
+                                            :placeholder="opt.placeholder || opt.default"
+                                            @input="activePreset = null; _v++"
+                                            class="bg-dark-800 border border-gray-600 text-gray-200 text-xs px-2 py-1 rounded w-44 focus:border-accent focus:outline-none placeholder:text-gray-600">
+                                    </template>
+                                </div>
+                                <p class="text-xs text-gray-600 italic ml-6 mt-0.5" x-show="opt.env" x-text="'env: ' + opt.env"></p>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- Toast -->
+        <div
+            class="fixed bottom-4 right-4 bg-green-500 text-black text-sm px-4 py-2 rounded-lg font-medium shadow-lg transition-all duration-300"
+            :class="showToast ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'">
+            Copied to clipboard!
+        </div>
+    </div>
+
+    <script>
+        function llamaBuilder() {
+            return {
+                showToast: false,
+                activePreset: null,
+                outputTab: 'cmd',
+                outputFormat: 'bash',
+                search: '',
+                showImport: false,
+                importText: '',
+                importResult: '',
+                _v: 0, // version counter for reactivity
+
+                presets: [
+                    {
+                        name: 'Quick Chat',
+                        desc: 'Fast interactive chat with sensible defaults',
+                        settings: {
+                            '-ngl': { enabled: true, value: 'auto' },
+                            '-c': { enabled: true, value: '4096' },
+                            '-fa': { enabled: true, value: 'auto' },
+                            '--temp': { enabled: true, value: '0.7' },
+                        }
+                    },
+                    {
+                        name: 'Max Quality',
+                        desc: 'Highest quality output, slower',
+                        settings: {
+                            '-ngl': { enabled: true, value: 'auto' },
+                            '-c': { enabled: true, value: '8192' },
+                            '-fa': { enabled: true, value: 'on' },
+                            '--temp': { enabled: true, value: '0.6' },
+                            '-ctk': { enabled: true, value: 'f16' },
+                            '-ctv': { enabled: true, value: 'f16' },
+                        }
+                    },
+                    {
+                        name: 'Low VRAM',
+                        desc: 'CPU offload for limited GPU memory',
+                        settings: {
+                            '-ngl': { enabled: true, value: '20' },
+                            '-c': { enabled: true, value: '2048' },
+                            '-ctk': { enabled: true, value: 'q4_0' },
+                            '-ctv': { enabled: true, value: 'q4_0' },
+                            '-b': { enabled: true, value: '512' },
+                        }
+                    },
+                    {
+                        name: 'Multi-GPU',
+                        desc: 'Split across multiple GPUs',
+                        settings: {
+                            '-ngl': { enabled: true, value: 'auto' },
+                            '-sm': { enabled: true, value: 'layer' },
+                            '-fa': { enabled: true, value: 'on' },
+                        }
+                    },
+                    {
+                        name: 'Speculative',
+                        desc: 'Use draft model for faster generation',
+                        settings: {
+                            '-ngl': { enabled: true, value: 'auto' },
+                            '--draft': { enabled: true, value: '16' },
+                            '-md': { enabled: true, value: '' },
+                            '-ngld': { enabled: true, value: 'auto' },
+                        }
+                    },
+                ],
+
+                domains: [
+                    {
+                        name: 'Model',
+                        collapsed: false,
+                        options: [
+                            { flag: '--lora', desc: 'path to LoRA adapter (use comma-separated values to load multiple adapters)', type: 'string', placeholder: 'FNAME', enabled: false, value: '' },
+                            { flag: '--lora-scaled', desc: 'path to LoRA adapter with user defined scaling (format: FNAME:SCALE,...) note: use comma-separated values', type: 'string', placeholder: 'FNAME:SCALE', enabled: false, value: '' },
+                            { flag: '--control-vector', desc: 'add a control vector note: use comma-separated values to add multiple control vectors', type: 'string', placeholder: 'FNAME', enabled: false, value: '' },
+                            { flag: '--control-vector-scaled', desc: 'add a control vector with user defined scaling SCALE note: use comma-separated values (format: FNAME:SCALE,...)', type: 'string', placeholder: 'FNAME:SCALE', enabled: false, value: '' },
+                            { flag: '--control-vector-layer-range', desc: 'layer range to apply the control vector(s) to, start and end inclusive', type: 'string', placeholder: 'START END', enabled: false, value: '' },
+                            { flag: '-m', aliases: ['--model'], desc: 'model path to load', type: 'string', env: 'LLAMA_ARG_MODEL', placeholder: 'FNAME', enabled: false, value: '' },
+                            { flag: '-mu', aliases: ['--model-url'], desc: 'model download url', type: 'number', default: 'unused', env: 'LLAMA_ARG_MODEL_URL', enabled: false, value: 'unused' },
+                            { flag: '-dr', aliases: ['--docker-repo'], desc: 'Docker Hub model repository. repo is optional, default to ai/. quant is optional, default to :latest. example: gemma3', type: 'number', default: 'unused', env: 'LLAMA_ARG_DOCKER_REPO', enabled: false, value: 'unused' },
+                            { flag: '-hf', aliases: ['-hfr', '--hf-repo'], desc: 'Hugging Face model repository; quant is optional, case-insensitive, default to Q4_K_M, or falls back to the first file in the repo if Q4_K_M doesn\'t exist. mmproj is also downloaded automatically i...', type: 'number', default: 'unused', env: 'LLAMA_ARG_HF_REPO', enabled: false, value: 'unused' },
+                            { flag: '-hfd', aliases: ['-hfrd', '--hf-repo-draft'], desc: 'Same as --hf-repo, but for the draft model', type: 'number', default: 'unused', env: 'LLAMA_ARG_HFD_REPO', enabled: false, value: 'unused' },
+                            { flag: '-hff', aliases: ['--hf-file'], desc: 'Hugging Face model file. If specified, it will override the quant in --hf-repo', type: 'number', default: 'unused', env: 'LLAMA_ARG_HF_FILE', enabled: false, value: 'unused' },
+                            { flag: '-hfv', aliases: ['-hfrv', '--hf-repo-v'], desc: 'Hugging Face model repository for the vocoder model', type: 'number', default: 'unused', env: 'LLAMA_ARG_HF_REPO_V', enabled: false, value: 'unused' },
+                            { flag: '-hffv', aliases: ['--hf-file-v'], desc: 'Hugging Face model file for the vocoder model', type: 'number', default: 'unused', env: 'LLAMA_ARG_HF_FILE_V', enabled: false, value: 'unused' },
+                            { flag: '-hft', aliases: ['--hf-token'], desc: 'Hugging Face access token', type: 'number', default: 'value', env: 'HF_TOKEN', enabled: false, value: 'value' },
+                            { flag: '--lora-init-without-apply', desc: 'load LoRA adapters without applying them (apply later via POST /lora-adapters)', type: 'bool', default: 'disabled', enabled: false, value: 'disabled' },
+                        ]
+                    },
+                    {
+                        name: 'GPU / Hardware',
+                        collapsed: false,
+                        options: [
+                            { flag: '-nr', aliases: ['--repack', '--no-repack'], desc: 'whether to enable weight repacking', type: 'bool', default: 'enabled', env: 'LLAMA_ARG_REPACK', enabled: false, value: 'enabled' },
+                            { flag: '--no-host', desc: 'bypass host buffer allowing extra buffers to be used', type: 'bool', env: 'LLAMA_ARG_NO_HOST', enabled: false, value: '' },
+                            { flag: '--mlock', desc: 'force system to keep model in RAM rather than swapping or compressing', type: 'bool', env: 'LLAMA_ARG_MLOCK', enabled: false, value: '' },
+                            { flag: '--mmap', aliases: ['--no-mmap'], desc: 'whether to memory-map model. Explicitly enabling mmap disables direct-io. (if mmap disabled, slower load but may reduce pageouts if not using mlock)', type: 'bool', default: 'enabled', env: 'LLAMA_ARG_MMAP', enabled: false, value: 'enabled' },
+                            { flag: '-dio', aliases: ['--direct-io', '-ndio', '--no-direct-io'], desc: 'use DirectIO if available. Takes precedence over --mmap', type: 'bool', default: 'enabled', env: 'LLAMA_ARG_DIO', enabled: false, value: 'enabled' },
+                            { flag: '-dev', aliases: ['--device'], desc: 'comma-separated list of devices to use for offloading (none = don\'t offload) use --list-devices to see a list of available devices', type: 'string', env: 'LLAMA_ARG_DEVICE', placeholder: '<dev1', enabled: false, value: '' },
+                            { flag: '--list-devices', desc: 'print list of available devices and exit', type: 'bool', enabled: false, value: '' },
+                            { flag: '-cmoe', aliases: ['--cpu-moe'], desc: 'keep all Mixture of Experts (MoE) weights in the CPU', type: 'bool', env: 'LLAMA_ARG_CPU_MOE', enabled: false, value: '' },
+                            { flag: '--n-cpu-moe', aliases: ['-ncmoe'], desc: 'keep the Mixture of Experts (MoE) weights of the first N layers in the CPU', type: 'number', env: 'LLAMA_ARG_N_CPU_MOE', enabled: false, value: '' },
+                            { flag: '-ngl', aliases: ['--gpu-layers', '--n-gpu-layers'], desc: 'max. number of layers to store in VRAM, either an exact number, \'auto\', or \'all\'', type: 'select', choices: ['auto', 'all'], default: 'auto', env: 'LLAMA_ARG_N_GPU_LAYERS', enabled: false, value: 'auto' },
+                            { flag: '-sm', aliases: ['--split-mode'], desc: 'how to split the model across multiple GPUs, one of: - none: use one GPU only - layer (default): split layers and KV across GPUs - row: split rows across GPUs', type: 'select', choices: ['none', 'layer', 'row'], env: 'LLAMA_ARG_SPLIT_MODE', enabled: false, value: '' },
+                            { flag: '-ts', aliases: ['--tensor-split'], desc: 'fraction of the model to offload to each GPU, comma-separated list of proportions, e.g. 3,1', type: 'string', env: 'LLAMA_ARG_TENSOR_SPLIT', placeholder: 'N0', enabled: false, value: '' },
+                            { flag: '-mg', aliases: ['--main-gpu'], desc: 'the GPU to use for the model (with split-mode = none), or for intermediate results and KV (with split-mode = row)', type: 'number', default: '0', env: 'LLAMA_ARG_MAIN_GPU', enabled: false, value: '0' },
+                            { flag: '-fit', aliases: ['--fit'], desc: 'whether to adjust unset arguments to fit in device memory (\'on\' or \'off\', default: \'on\')', type: 'select', choices: ['on', 'off'], env: 'LLAMA_ARG_FIT', enabled: false, value: '' },
+                            { flag: '-fitt', aliases: ['--fit-target'], desc: 'target margin per device for --fit, comma-separated list of values, single value is broadcast across all devices, default: 1024', type: 'number', env: 'LLAMA_ARG_FIT_TARGET', enabled: false, value: '' },
+                            { flag: '-fitc', aliases: ['--fit-ctx'], desc: 'minimum ctx size that can be set by --fit option, default: 4096', type: 'number', env: 'LLAMA_ARG_FIT_CTX', enabled: false, value: '' },
+                            { flag: '--op-offload', aliases: ['--no-op-offload'], desc: 'whether to offload host tensor operations to device', type: 'bool', default: 'true', enabled: false, value: 'true' },
+                            { flag: '-cmoed', aliases: ['--cpu-moe-draft'], desc: 'keep all Mixture of Experts (MoE) weights in the CPU for the draft model', type: 'bool', env: 'LLAMA_ARG_CPU_MOE_DRAFT', enabled: false, value: '' },
+                            { flag: '-devd', aliases: ['--device-draft'], desc: 'comma-separated list of devices to use for offloading the draft model (none = don\'t offload) use --list-devices to see a list of available devices', type: 'string', placeholder: '<dev1', enabled: false, value: '' },
+                            { flag: '--gpu-layers-draft', aliases: ['-ngld', '--n-gpu-layers-draft'], desc: 'max. number of draft model layers to store in VRAM, either an exact number, \'auto\', or \'all\'', type: 'select', choices: ['auto', 'all'], default: 'auto', env: 'LLAMA_ARG_N_GPU_LAYERS_DRAFT', enabled: false, value: 'auto' },
+                        ]
+                    },
+                    {
+                        name: 'Context / Memory',
+                        collapsed: false,
+                        options: [
+                            { flag: '-c', aliases: ['--ctx-size'], desc: 'size of the prompt context', type: 'number', default: '0', env: 'LLAMA_ARG_CTX_SIZE', enabled: false, value: '0' },
+                            { flag: '-b', aliases: ['--batch-size'], desc: 'logical maximum batch size', type: 'number', default: '2048', env: 'LLAMA_ARG_BATCH', enabled: false, value: '2048' },
+                            { flag: '-ub', aliases: ['--ubatch-size'], desc: 'physical maximum batch size', type: 'number', default: '512', env: 'LLAMA_ARG_UBATCH', enabled: false, value: '512' },
+                            { flag: '--keep', desc: 'number of tokens to keep from the initial prompt', type: 'number', default: '0', enabled: false, value: '0' },
+                            { flag: '--swa-full', desc: 'use full-size SWA cache', type: 'bool', default: 'false', env: 'LLAMA_ARG_SWA_FULL', moreInfoUrl: 'https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055', enabled: false, value: 'false' },
+                            { flag: '-fa', aliases: ['--flash-attn'], desc: 'set Flash Attention use (\'on\', \'off\', or \'auto\', default: \'auto\')', type: 'select', choices: ['on', 'off', 'auto'], env: 'LLAMA_ARG_FLASH_ATTN', enabled: false, value: '' },
+                            { flag: '-kvo', aliases: ['--kv-offload', '-nkvo', '--no-kv-offload'], desc: 'whether to enable KV cache offloading', type: 'bool', default: 'enabled', env: 'LLAMA_ARG_KV_OFFLOAD', enabled: false, value: 'enabled' },
+                            { flag: '-ctk', aliases: ['--cache-type-k'], desc: 'KV cache data type for K allowed values: f32, f16, bf16, q8_0, q4_0, q4_1, iq4_nl, q5_0, q5_1', type: 'select', choices: ['f32', 'f16', 'bf16', 'q8_0', 'q4_0', 'q4_1', 'iq4_nl', 'q5_0', 'q5_1'], default: 'f', env: 'LLAMA_ARG_CACHE_TYPE_K', enabled: false, value: 'f' },
+                            { flag: '-ctv', aliases: ['--cache-type-v'], desc: 'KV cache data type for V allowed values: f32, f16, bf16, q8_0, q4_0, q4_1, iq4_nl, q5_0, q5_1', type: 'select', choices: ['f32', 'f16', 'bf16', 'q8_0', 'q4_0', 'q4_1', 'iq4_nl', 'q5_0', 'q5_1'], default: 'f', env: 'LLAMA_ARG_CACHE_TYPE_V', enabled: false, value: 'f' },
+                            { flag: '-dt', aliases: ['--defrag-thold'], desc: 'KV cache defragmentation threshold (DEPRECATED)', type: 'number', env: 'LLAMA_ARG_DEFRAG_THOLD', enabled: false, value: '' },
+                            { flag: '-ctkd', aliases: ['--cache-type-k-draft'], desc: 'KV cache data type for K for the draft model allowed values: f32, f16, bf16, q8_0, q4_0, q4_1, iq4_nl, q5_0, q5_1', type: 'select', choices: ['f32', 'f16', 'bf16', 'q8_0', 'q4_0', 'q4_1', 'iq4_nl', 'q5_0', 'q5_1'], default: 'f', env: 'LLAMA_ARG_CACHE_TYPE_K_DRAFT', enabled: false, value: 'f' },
+                            { flag: '-ctvd', aliases: ['--cache-type-v-draft'], desc: 'KV cache data type for V for the draft model allowed values: f32, f16, bf16, q8_0, q4_0, q4_1, iq4_nl, q5_0, q5_1', type: 'select', choices: ['f32', 'f16', 'bf16', 'q8_0', 'q4_0', 'q4_1', 'iq4_nl', 'q5_0', 'q5_1'], default: 'f', env: 'LLAMA_ARG_CACHE_TYPE_V_DRAFT', enabled: false, value: 'f' },
+                            { flag: '--ctx-checkpoints', aliases: ['--swa-checkpoints'], desc: 'max number of context checkpoints to create per slot', type: 'number', default: '8', env: 'LLAMA_ARG_CTX_CHECKPOINTS', moreInfoUrl: 'https://github.com/ggml-org/llama.cpp/pull/15293', enabled: false, value: '8' },
+                            { flag: '-kvu', aliases: ['--kv-unified'], desc: 'use single unified KV buffer shared across all sequences', type: 'bool', default: 'enabled', env: 'LLAMA_ARG_KV_UNIFIED', enabled: false, value: 'enabled' },
+                        ]
+                    },
+                    {
+                        name: 'Sampling',
+                        collapsed: false,
+                        options: [
+                            { flag: '--samplers', desc: 'samplers that will be used for generation in the order, separated by \';\'', type: 'number', default: 'penalties', enabled: false, value: 'penalties' },
+                            { flag: '-s', aliases: ['--seed'], desc: 'RNG seed', type: 'number', default: '-1', enabled: false, value: '-1' },
+                            { flag: '--sampler-seq', aliases: ['--sampling-seq'], desc: 'simplified sequence for samplers that will be used', type: 'number', default: 'edskypmxt', enabled: false, value: 'edskypmxt' },
+                            { flag: '--temp', desc: 'temperature', type: 'number', default: '0.8', enabled: false, value: '0.8' },
+                            { flag: '--top-k', desc: 'top-k sampling', type: 'number', default: '40', env: 'LLAMA_ARG_TOP_K', enabled: false, value: '40' },
+                            { flag: '--top-p', desc: 'top-p sampling', type: 'number', default: '0.9', enabled: false, value: '0.9' },
+                            { flag: '--min-p', desc: 'min-p sampling', type: 'number', default: '0.1', enabled: false, value: '0.1' },
+                            { flag: '--adaptive-target', desc: 'adaptive-p: select tokens near this probability (valid range 0.0 to 1.0; negative = disabled)', type: 'number', enabled: false, value: '' },
+                            { flag: '--adaptive-decay', desc: 'adaptive-p: EMA decay for adaptation; effective history length ≈ 1/(1-decay) tokens (valid range 0.0 - 0.99)', type: 'number', enabled: false, value: '' },
+                            { flag: '--top-nsigma', desc: 'top-n-sigma sampling', type: 'number', default: '-1.0', enabled: false, value: '-1.0' },
+                            { flag: '--xtc-probability', desc: 'xtc probability', type: 'number', default: '0.0', enabled: false, value: '0.0' },
+                            { flag: '--xtc-threshold', desc: 'xtc threshold', type: 'number', default: '0.1', enabled: false, value: '0.1' },
+                            { flag: '--typical', desc: 'locally typical sampling, parameter p', type: 'number', default: '1.0', enabled: false, value: '1.0' },
+                            { flag: '--repeat-last-n', desc: 'last n tokens to consider for penalize', type: 'number', default: '64', enabled: false, value: '64' },
+                            { flag: '--repeat-penalty', desc: 'penalize repeat sequence of tokens', type: 'number', default: '1.0', enabled: false, value: '1.0' },
+                            { flag: '--presence-penalty', desc: 'repeat alpha presence penalty', type: 'number', default: '0.0', enabled: false, value: '0.0' },
+                            { flag: '--frequency-penalty', desc: 'repeat alpha frequency penalty', type: 'number', default: '0.0', enabled: false, value: '0.0' },
+                            { flag: '--dynatemp-range', desc: 'dynamic temperature range', type: 'number', default: '0.0', enabled: false, value: '0.0' },
+                            { flag: '--dynatemp-exp', desc: 'dynamic temperature exponent', type: 'number', default: '1.0', enabled: false, value: '1.0' },
+                            { flag: '--mirostat', desc: 'use Mirostat sampling. Top K, Nucleus and Locally Typical samplers are ignored if used.', type: 'select', choices: ['0', '1', '2'], default: '0', enabled: false, value: '0' },
+                            { flag: '--mirostat-lr', desc: 'Mirostat learning rate, parameter eta', type: 'number', default: '0.1', enabled: false, value: '0.1' },
+                            { flag: '--mirostat-ent', desc: 'Mirostat target entropy, parameter tau', type: 'number', default: '5.0', enabled: false, value: '5.0' },
+                            { flag: '-l', aliases: ['--logit-bias'], desc: 'modifies the likelihood of token appearing in the completion, i.e. `--logit-bias 15043+1` to increase likelihood of token \' Hello\', or `--logit-bias 15043-1` to decrease likelihood of token \' Hello\'', type: 'string', placeholder: 'TOKEN_ID(+/-)BIAS', enabled: false, value: '' },
+                            { flag: '-bs', aliases: ['--backend-sampling'], desc: 'enable backend sampling (experimental)', type: 'bool', default: 'disabled', env: 'LLAMA_ARG_BACKEND_SAMPLING', enabled: false, value: 'disabled' },
+                        ]
+                    },
+                    {
+                        name: 'Generation',
+                        collapsed: true,
+                        options: [
+                            { flag: '-n', aliases: ['--predict', '--n-predict'], desc: 'number of tokens to predict', type: 'number', default: '-1', env: 'LLAMA_ARG_N_PREDICT', enabled: false, value: '-1' },
+                            { flag: '--ignore-eos', desc: 'ignore end of stream token and continue generating (implies --logit-bias EOS-inf)', type: 'bool', enabled: false, value: '' },
+                            { flag: '--grammar', desc: 'BNF-like grammar to constrain generations (see samples in grammars/ dir)', type: 'number', enabled: false, value: '' },
+                            { flag: '--grammar-file', desc: 'file to read grammar from', type: 'string', placeholder: 'FNAME', enabled: false, value: '' },
+                            { flag: '-j', aliases: ['--json-schema'], desc: 'JSON schema to constrain generations (https://json-schema.org/), e.g. `{}` for any JSON object For schemas w/ external $refs, use --grammar + example/json_schema_to_grammar.py instead', type: 'string', placeholder: 'SCHEMA', enabled: false, value: '' },
+                            { flag: '-jf', aliases: ['--json-schema-file'], desc: 'File containing a JSON schema to constrain generations (https://json-schema.org/), e.g. `{}` for any JSON object For schemas w/ external $refs, use --grammar + example/json_schema_to_grammar.py ins...', type: 'string', placeholder: 'FILE', enabled: false, value: '' },
+                        ]
+                    },
+                    {
+                        name: 'Chat / Conversation',
+                        collapsed: true,
+                        options: [
+                            { flag: '-p', aliases: ['--prompt'], desc: 'prompt to start generation with; for system message, use -sys', type: 'string', placeholder: 'PROMPT', enabled: false, value: '' },
+                            { flag: '-sys', aliases: ['--system-prompt'], desc: 'system prompt to use with model (if applicable, depending on chat template)', type: 'string', placeholder: 'PROMPT', enabled: false, value: '' },
+                            { flag: '-sysf', aliases: ['--system-prompt-file'], desc: 'a file containing the system prompt', type: 'number', default: 'none', enabled: false, value: 'none' },
+                            { flag: '-r', aliases: ['--reverse-prompt'], desc: 'halt generation at PROMPT, return control in interactive mode', type: 'string', placeholder: 'PROMPT', enabled: false, value: '' },
+                            { flag: '-cnv', aliases: ['--conversation', '-no-cnv', '--no-conversation'], desc: 'whether to run in conversation mode: - does not print special tokens and suffix/prefix - interactive mode is also enabled', type: 'bool', default: 'auto', enabled: false, value: 'auto' },
+                            { flag: '-st', aliases: ['--single-turn'], desc: 'run conversation for a single turn only, then exit when done will not be interactive if first turn is predefined with --prompt', type: 'bool', default: 'false', enabled: false, value: 'false' },
+                            { flag: '--chat-template-kwargs', desc: 'sets additional params for the json template parser, must be a valid json object string, e.g. \'{"key1":"value1","key2":"value2"}\'', type: 'select', choices: ['key1:value1', 'key2:value2'], env: 'LLAMA_CHAT_TEMPLATE_KWARGS', enabled: false, value: '' },
+                            { flag: '--jinja', aliases: ['--no-jinja'], desc: 'whether to use jinja template engine for chat', type: 'bool', default: 'enabled', env: 'LLAMA_ARG_JINJA', enabled: false, value: 'enabled' },
+                            { flag: '--reasoning-format', desc: 'controls whether thought tags are allowed and/or extracted from the response, and in which format they\'re returned; one of: - none: leaves thoughts unparsed in `message.content` - deepseek: puts th...', type: 'select', choices: ['none', 'deepseek', 'deepseek-legacy'], default: 'auto', env: 'LLAMA_ARG_THINK', enabled: false, value: 'auto' },
+                            { flag: '--reasoning-budget', desc: 'controls the amount of thinking allowed; currently only one of: -1 for unrestricted thinking budget, or 0 to disable thinking', type: 'select', choices: ['-1 for unrestricted thinking budget', 'or 0 to disable thinking'], default: '-1', env: 'LLAMA_ARG_THINK_BUDGET', enabled: false, value: '-1' },
+                            { flag: '--chat-template', desc: 'set custom jinja chat template  if suffix/prefix are specified, template will be disabled only commonly used templates are accepted (unless --jinja is set before this flag): list of built-in templa...', type: 'number', default: 'template', env: 'LLAMA_ARG_CHAT_TEMPLATE', enabled: false, value: 'template' },
+                            { flag: '--chat-template-file', desc: 'set custom jinja chat template file  if suffix/prefix are specified, template will be disabled only commonly used templates are accepted (unless --jinja is set before this flag): list of built-in t...', type: 'number', default: 'template', env: 'LLAMA_ARG_CHAT_TEMPLATE_FILE', enabled: false, value: 'template' },
+                            { flag: '--prefill-assistant', aliases: ['--no-prefill-assistant'], desc: 'whether to prefill the assistant\'s response if the last message is an assistant message  when this flag is set, if the last message is an assistant message then it will be treated as a full message...', type: 'bool', default: 'prefill', env: 'LLAMA_ARG_PREFILL_ASSISTANT', enabled: false, value: 'prefill' },
+                        ]
+                    },
+                    {
+                        name: 'Server',
+                        collapsed: true,
+                        options: [
+                            { flag: '-np', aliases: ['--parallel'], desc: 'number of parallel sequences to decode', type: 'number', default: '1', env: 'LLAMA_ARG_N_PARALLEL', enabled: false, value: '1' },
+                            { flag: '--warmup', aliases: ['--no-warmup'], desc: 'whether to perform warmup with an empty run', type: 'bool', default: 'enabled', enabled: false, value: 'enabled' },
+                            { flag: '--pooling', desc: 'pooling type for embeddings, use model default if unspecified', type: 'string', env: 'LLAMA_ARG_POOLING', placeholder: '{none', enabled: false, value: '' },
+                            { flag: '-cb', aliases: ['--cont-batching', '-nocb', '--no-cont-batching'], desc: 'whether to enable continuous batching (a.k.a dynamic batching)', type: 'bool', default: 'enabled', env: 'LLAMA_ARG_CONT_BATCHING', enabled: false, value: 'enabled' },
+                            { flag: '-a', aliases: ['--alias'], desc: 'set alias for model name (to be used by REST API)', type: 'string', env: 'LLAMA_ARG_ALIAS', placeholder: 'STRING', enabled: false, value: '' },
+                            { flag: '--host', desc: 'ip address to listen, or bind to an UNIX socket if the address ends with .sock', type: 'number', default: '127.0', env: 'LLAMA_ARG_HOST', enabled: false, value: '127.0' },
+                            { flag: '--port', desc: 'port to listen', type: 'number', default: '8080', env: 'LLAMA_ARG_PORT', enabled: false, value: '8080' },
+                            { flag: '--path', desc: 'path to serve static files from', type: 'number', env: 'LLAMA_ARG_STATIC_PATH', enabled: false, value: '' },
+                            { flag: '--api-prefix', desc: 'prefix path the server serves from, without the trailing slash', type: 'number', env: 'LLAMA_ARG_API_PREFIX', enabled: false, value: '' },
+                            { flag: '--webui-config', desc: 'JSON that provides default WebUI settings (overrides WebUI defaults)', type: 'string', env: 'LLAMA_ARG_WEBUI_CONFIG', placeholder: 'JSON', enabled: false, value: '' },
+                            { flag: '--webui-config-file', desc: 'JSON file that provides default WebUI settings (overrides WebUI defaults)', type: 'string', env: 'LLAMA_ARG_WEBUI_CONFIG_FILE', placeholder: 'PATH', enabled: false, value: '' },
+                            { flag: '--webui', aliases: ['--no-webui'], desc: 'whether to enable the Web UI', type: 'bool', default: 'enabled', env: 'LLAMA_ARG_WEBUI', enabled: false, value: 'enabled' },
+                            { flag: '--embedding', aliases: ['--embeddings'], desc: 'restrict to only support embedding use case; use only with dedicated embedding models', type: 'bool', default: 'disabled', env: 'LLAMA_ARG_EMBEDDINGS', enabled: false, value: 'disabled' },
+                            { flag: '--rerank', aliases: ['--reranking'], desc: 'enable reranking endpoint on server', type: 'bool', default: 'disabled', env: 'LLAMA_ARG_RERANKING', enabled: false, value: 'disabled' },
+                            { flag: '--api-key', desc: 'API key to use for authentication, multiple keys can be provided as a comma-separated list', type: 'number', default: 'none', env: 'LLAMA_API_KEY', enabled: false, value: 'none' },
+                            { flag: '--api-key-file', desc: 'path to file containing API keys', type: 'number', default: 'none', enabled: false, value: 'none' },
+                            { flag: '--ssl-key-file', desc: 'path to file a PEM-encoded SSL private key', type: 'string', env: 'LLAMA_ARG_SSL_KEY_FILE', placeholder: 'FNAME', enabled: false, value: '' },
+                            { flag: '--ssl-cert-file', desc: 'path to file a PEM-encoded SSL certificate', type: 'string', env: 'LLAMA_ARG_SSL_CERT_FILE', placeholder: 'FNAME', enabled: false, value: '' },
+                            { flag: '-to', aliases: ['--timeout'], desc: 'server read/write timeout in seconds', type: 'number', default: '600', env: 'LLAMA_ARG_TIMEOUT', enabled: false, value: '600' },
+                            { flag: '--metrics', desc: 'enable prometheus compatible metrics endpoint', type: 'bool', default: 'disabled', env: 'LLAMA_ARG_ENDPOINT_METRICS', enabled: false, value: 'disabled' },
+                            { flag: '--props', desc: 'enable changing global properties via POST /props', type: 'bool', default: 'disabled', env: 'LLAMA_ARG_ENDPOINT_PROPS', enabled: false, value: 'disabled' },
+                            { flag: '--slots', aliases: ['--no-slots'], desc: 'expose slots monitoring endpoint', type: 'bool', default: 'enabled', env: 'LLAMA_ARG_ENDPOINT_SLOTS', enabled: false, value: 'enabled' },
+                            { flag: '--slot-save-path', desc: 'path to save slot kv cache', type: 'number', default: 'disabled', enabled: false, value: 'disabled' },
+                            { flag: '--media-path', desc: 'directory for loading local media files; files can be accessed via file:// URLs using relative paths', type: 'number', default: 'disabled', enabled: false, value: 'disabled' },
+                            { flag: '--models-dir', desc: 'directory containing models for the router server', type: 'number', default: 'disabled', env: 'LLAMA_ARG_MODELS_DIR', enabled: false, value: 'disabled' },
+                            { flag: '--models-preset', desc: 'path to INI file containing model presets for the router server', type: 'number', default: 'disabled', env: 'LLAMA_ARG_MODELS_PRESET', enabled: false, value: 'disabled' },
+                            { flag: '--models-max', desc: 'for router server, maximum number of models to load simultaneously', type: 'number', default: '4', env: 'LLAMA_ARG_MODELS_MAX', enabled: false, value: '4' },
+                            { flag: '--models-autoload', aliases: ['--no-models-autoload'], desc: 'for router server, whether to automatically load models', type: 'bool', default: 'enabled', env: 'LLAMA_ARG_MODELS_AUTOLOAD', enabled: false, value: 'enabled' },
+                            { flag: '--sleep-idle-seconds', desc: 'number of seconds of idleness after which the server will sleep', type: 'number', default: '-1', enabled: false, value: '-1' },
+                        ]
+                    },
+                    {
+                        name: 'Speculative Decoding',
+                        collapsed: true,
+                        options: [
+                            { flag: '-otd', aliases: ['--override-tensor-draft'], desc: 'override tensor buffer type for draft model', type: 'string', placeholder: '<tensor name pattern>=<buffer type>', enabled: false, value: '' },
+                            { flag: '--n-cpu-moe-draft', aliases: ['-ncmoed'], desc: 'keep the Mixture of Experts (MoE) weights of the first N layers in the CPU for the draft model', type: 'number', env: 'LLAMA_ARG_N_CPU_MOE_DRAFT', enabled: false, value: '' },
+                            { flag: '--draft', aliases: ['--draft-n', '--draft-max'], desc: 'number of tokens to draft for speculative decoding', type: 'number', default: '16', env: 'LLAMA_ARG_DRAFT_MAX', enabled: false, value: '16' },
+                            { flag: '--draft-min', aliases: ['--draft-n-min'], desc: 'minimum number of draft tokens to use for speculative decoding', type: 'number', default: '0', env: 'LLAMA_ARG_DRAFT_MIN', enabled: false, value: '0' },
+                            { flag: '--draft-p-min', desc: 'minimum speculative decoding probability (greedy)', type: 'number', default: '0.8', env: 'LLAMA_ARG_DRAFT_P_MIN', enabled: false, value: '0.8' },
+                            { flag: '-cd', aliases: ['--ctx-size-draft'], desc: 'size of the prompt context for the draft model', type: 'number', default: '0', env: 'LLAMA_ARG_CTX_SIZE_DRAFT', enabled: false, value: '0' },
+                            { flag: '-md', aliases: ['--model-draft'], desc: 'draft model for speculative decoding', type: 'number', default: 'unused', env: 'LLAMA_ARG_MODEL_DRAFT', enabled: false, value: 'unused' },
+                            { flag: '--spec-replace', desc: 'translate the string in TARGET into DRAFT if the draft model and main model are not compatible', type: 'string', placeholder: 'TARGET DRAFT', enabled: false, value: '' },
+                            { flag: '--gpt-oss-20b-default', desc: 'use gpt-oss-20b (note: can download weights from the internet)', type: 'bool', enabled: false, value: '' },
+                            { flag: '--gpt-oss-120b-default', desc: 'use gpt-oss-120b (note: can download weights from the internet)', type: 'bool', enabled: false, value: '' },
+                            { flag: '--vision-gemma-4b-default', desc: 'use Gemma 3 4B QAT (note: can download weights from the internet)', type: 'bool', enabled: false, value: '' },
+                            { flag: '--vision-gemma-12b-default', desc: 'use Gemma 3 12B QAT (note: can download weights from the internet)', type: 'bool', enabled: false, value: '' },
+                            { flag: '--fim-qwen-1.5b-default', desc: 'use default Qwen 2.5 Coder 1.5B (note: can download weights from the internet)', type: 'bool', enabled: false, value: '' },
+                            { flag: '--fim-qwen-3b-default', desc: 'use default Qwen 2.5 Coder 3B (note: can download weights from the internet)', type: 'bool', enabled: false, value: '' },
+                            { flag: '--fim-qwen-7b-default', desc: 'use default Qwen 2.5 Coder 7B (note: can download weights from the internet)', type: 'bool', enabled: false, value: '' },
+                            { flag: '--fim-qwen-7b-spec', desc: 'use Qwen 2.5 Coder 7B + 0.5B draft for speculative decoding (note: can download weights from the internet)', type: 'bool', enabled: false, value: '' },
+                            { flag: '--fim-qwen-14b-spec', desc: 'use Qwen 2.5 Coder 14B + 0.5B draft for speculative decoding (note: can download weights from the internet)', type: 'bool', enabled: false, value: '' },
+                            { flag: '--fim-qwen-30b-default', desc: 'use default Qwen 3 Coder 30B A3B Instruct (note: can download weights from the internet)', type: 'bool', enabled: false, value: '' },
+                        ]
+                    },
+                    {
+                        name: 'DRY Sampling',
+                        collapsed: true,
+                        options: [
+                            { flag: '--dry-multiplier', desc: 'set DRY sampling multiplier', type: 'number', default: '0.0', enabled: false, value: '0.0' },
+                            { flag: '--dry-base', desc: 'set DRY sampling base value', type: 'number', default: '1.75', enabled: false, value: '1.75' },
+                            { flag: '--dry-allowed-length', desc: 'set allowed length for DRY sampling', type: 'number', default: '2', enabled: false, value: '2' },
+                            { flag: '--dry-penalty-last-n', desc: 'set DRY penalty for the last n tokens', type: 'number', default: '-1', enabled: false, value: '-1' },
+                            { flag: '--dry-sequence-breaker', desc: 'add sequence breaker for DRY sampling, clearing out default breakers (\'\\n\', \':\', \'"\', \'*\') in the process; use "none" to not use any sequence breakers', type: 'select', choices: ['\\n', ':', ''], enabled: false, value: '' },
+                        ]
+                    },
+                    {
+                        name: 'RoPE / Context Scaling',
+                        collapsed: true,
+                        options: [
+                            { flag: '--rope-scaling', desc: 'RoPE frequency scaling method, defaults to linear unless specified by the model', type: 'select', choices: ['none', 'linear', 'yarn'], env: 'LLAMA_ARG_ROPE_SCALING_TYPE', enabled: false, value: '' },
+                            { flag: '--rope-scale', desc: 'RoPE context scaling factor, expands context by a factor of N', type: 'number', env: 'LLAMA_ARG_ROPE_SCALE', enabled: false, value: '' },
+                            { flag: '--rope-freq-base', desc: 'RoPE base frequency, used by NTK-aware scaling', type: 'number', default: 'loaded', env: 'LLAMA_ARG_ROPE_FREQ_BASE', enabled: false, value: 'loaded' },
+                            { flag: '--rope-freq-scale', desc: 'RoPE frequency scaling factor, expands context by a factor of 1/N', type: 'number', env: 'LLAMA_ARG_ROPE_FREQ_SCALE', enabled: false, value: '' },
+                            { flag: '--yarn-orig-ctx', desc: 'YaRN: original context size of model', type: 'number', default: '0', env: 'LLAMA_ARG_YARN_ORIG_CTX', enabled: false, value: '0' },
+                            { flag: '--yarn-ext-factor', desc: 'YaRN: extrapolation mix factor', type: 'select', choices: ['auto', 'on', 'off'], default: '-1.0', env: 'LLAMA_ARG_YARN_EXT_FACTOR', enabled: false, value: '-1.0' },
+                            { flag: '--yarn-attn-factor', desc: 'YaRN: scale sqrt(t) or attention magnitude', type: 'select', choices: ['auto', 'on', 'off'], default: '-1.0', env: 'LLAMA_ARG_YARN_ATTN_FACTOR', enabled: false, value: '-1.0' },
+                            { flag: '--yarn-beta-slow', desc: 'YaRN: high correction dim or alpha', type: 'number', default: '-1.0', env: 'LLAMA_ARG_YARN_BETA_SLOW', enabled: false, value: '-1.0' },
+                            { flag: '--yarn-beta-fast', desc: 'YaRN: low correction dim or beta', type: 'select', choices: ['auto', 'on', 'off'], default: '-1.0', env: 'LLAMA_ARG_YARN_BETA_FAST', enabled: false, value: '-1.0' },
+                        ]
+                    },
+                    {
+                        name: 'Multimodal',
+                        collapsed: true,
+                        options: [
+                            { flag: '-mm', aliases: ['--mmproj'], desc: 'path to a multimodal projector file. see tools/mtmd/README.md note: if -hf is used, this argument can be omitted', type: 'string', env: 'LLAMA_ARG_MMPROJ', placeholder: 'FILE', enabled: false, value: '' },
+                            { flag: '-mmu', aliases: ['--mmproj-url'], desc: 'URL to a multimodal projector file. see tools/mtmd/README.md', type: 'string', env: 'LLAMA_ARG_MMPROJ_URL', placeholder: 'URL', enabled: false, value: '' },
+                            { flag: '--mmproj-auto', aliases: ['--no-mmproj', '--no-mmproj-auto'], desc: 'whether to use multimodal projector file (if available), useful when using -hf', type: 'bool', default: 'enabled', env: 'LLAMA_ARG_MMPROJ_AUTO', enabled: false, value: 'enabled' },
+                            { flag: '--mmproj-offload', aliases: ['--no-mmproj-offload'], desc: 'whether to enable GPU offloading for multimodal projector', type: 'bool', default: 'enabled', env: 'LLAMA_ARG_MMPROJ_OFFLOAD', enabled: false, value: 'enabled' },
+                            { flag: '--image', aliases: ['--audio'], desc: 'path to an image or audio file. use with multimodal models, use comma-separated values for multiple files', type: 'string', placeholder: 'FILE', enabled: false, value: '' },
+                            { flag: '--image-min-tokens', desc: 'minimum number of tokens each image can take, only used by vision models with dynamic resolution', type: 'number', default: 'read', env: 'LLAMA_ARG_IMAGE_MIN_TOKENS', enabled: false, value: 'read' },
+                            { flag: '--image-max-tokens', desc: 'maximum number of tokens each image can take, only used by vision models with dynamic resolution', type: 'number', default: 'read', env: 'LLAMA_ARG_IMAGE_MAX_TOKENS', enabled: false, value: 'read' },
+                        ]
+                    },
+                    {
+                        name: 'CPU / Threading',
+                        collapsed: true,
+                        options: [
+                            { flag: '-t', aliases: ['--threads'], desc: 'number of CPU threads to use during generation', type: 'number', default: '-1', env: 'LLAMA_ARG_THREADS', enabled: false, value: '-1' },
+                            { flag: '-tb', aliases: ['--threads-batch'], desc: 'number of threads to use during batch and prompt processing', type: 'number', default: 'same', enabled: false, value: 'same' },
+                            { flag: '-C', aliases: ['--cpu-mask'], desc: 'CPU affinity mask: arbitrarily long hex. Complements cpu-range', type: 'number', enabled: false, value: '' },
+                            { flag: '-Cr', aliases: ['--cpu-range'], desc: 'range of CPUs for affinity. Complements --cpu-mask', type: 'string', placeholder: 'lo-hi', enabled: false, value: '' },
+                            { flag: '--cpu-strict', desc: 'use strict CPU placement', type: 'number', default: '0', enabled: false, value: '0' },
+                            { flag: '--prio', desc: 'set process/thread priority : low(-1), normal(0), medium(1), high(2), realtime(3)', type: 'number', default: '0', enabled: false, value: '0' },
+                            { flag: '--poll', desc: 'use polling level to wait for work (0 - no polling, default: 50)', type: 'number', enabled: false, value: '' },
+                            { flag: '-Cb', aliases: ['--cpu-mask-batch'], desc: 'CPU affinity mask: arbitrarily long hex. Complements cpu-range-batch', type: 'number', default: 'same', enabled: false, value: 'same' },
+                            { flag: '-Crb', aliases: ['--cpu-range-batch'], desc: 'ranges of CPUs for affinity. Complements --cpu-mask-batch', type: 'string', placeholder: 'lo-hi', enabled: false, value: '' },
+                            { flag: '--cpu-strict-batch', desc: 'use strict CPU placement', type: 'number', default: 'same', enabled: false, value: 'same' },
+                            { flag: '--prio-batch', desc: 'set process/thread priority : 0-normal, 1-medium, 2-high, 3-realtime', type: 'number', default: '0', enabled: false, value: '0' },
+                            { flag: '--poll-batch', desc: 'use polling to wait for work', type: 'number', default: 'same', enabled: false, value: 'same' },
+                            { flag: '--numa', desc: 'attempt optimizations that help on some NUMA systems - distribute: spread execution evenly over all nodes - isolate: only spawn threads on CPUs on the node that execution started on - numactl: use ...', type: 'select', choices: ['distribute', 'isolate', 'numactl'], env: 'LLAMA_ARG_NUMA', enabled: false, value: '' },
+                            { flag: '--threads-http', desc: 'number of threads used to process HTTP requests', type: 'number', default: '-1', env: 'LLAMA_ARG_THREADS_HTTP', enabled: false, value: '-1' },
+                        ]
+                    },
+                    {
+                        name: 'Input / Output',
+                        collapsed: true,
+                        options: [
+                            { flag: '-f', aliases: ['--file'], desc: 'a file containing the prompt', type: 'number', default: 'none', enabled: false, value: 'none' },
+                            { flag: '-bf', aliases: ['--binary-file'], desc: 'binary file containing the prompt', type: 'number', default: 'none', enabled: false, value: 'none' },
+                            { flag: '-e', aliases: ['--escape', '--no-escape'], desc: 'whether to process escapes sequences (\\n, \\r, \\t, \\\', \\", \\\\)', type: 'bool', default: 'true', enabled: false, value: 'true' },
+                            { flag: '--display-prompt', aliases: ['--no-display-prompt'], desc: 'whether to print prompt at generation', type: 'bool', default: 'true', enabled: false, value: 'true' },
+                            { flag: '-co', aliases: ['--color'], desc: 'Colorize output to distinguish prompt and user input from generations (\'on\', \'off\', or \'auto\', default: \'auto\') \'auto\' enables colors when output is to a terminal', type: 'select', choices: ['on', 'off', 'auto'], enabled: false, value: '' },
+                            { flag: '-sp', aliases: ['--special'], desc: 'special tokens output enabled', type: 'bool', default: 'false', enabled: false, value: 'false' },
+                            { flag: '-mli', aliases: ['--multiline-input'], desc: 'allows you to write or paste multiple lines without ending each in \'\\\'', type: 'bool', enabled: false, value: '' },
+                            { flag: '--simple-io', desc: 'use basic IO for better compatibility in subprocesses and limited consoles', type: 'bool', enabled: false, value: '' },
+                        ]
+                    },
+                    {
+                        name: 'Logging / Debug',
+                        collapsed: true,
+                        options: [
+                            { flag: '--verbose-prompt', desc: 'print a verbose prompt before generation', type: 'bool', default: 'false', enabled: false, value: 'false' },
+                            { flag: '--perf', aliases: ['--no-perf'], desc: 'whether to enable internal libllama performance timings', type: 'bool', default: 'false', env: 'LLAMA_ARG_PERF', enabled: false, value: 'false' },
+                            { flag: '--check-tensors', desc: 'check model tensor data for invalid values', type: 'bool', default: 'false', enabled: false, value: 'false' },
+                            { flag: '--log-disable', desc: 'Log disable', type: 'bool', enabled: false, value: '' },
+                            { flag: '--log-file', desc: 'Log to file', type: 'string', env: 'LLAMA_LOG_FILE', placeholder: 'FNAME', enabled: false, value: '' },
+                            { flag: '--log-colors', desc: 'Set colored logging (\'on\', \'off\', or \'auto\', default: \'auto\') \'auto\' enables colors when output is to a terminal', type: 'select', choices: ['on', 'off', 'auto'], env: 'LLAMA_LOG_COLORS', enabled: false, value: '' },
+                            { flag: '-v', aliases: ['--verbose', '--log-verbose'], desc: 'Set verbosity level to infinity (i.e. log all messages, useful for debugging)', type: 'bool', enabled: false, value: '' },
+                            { flag: '-lv', aliases: ['--verbosity', '--log-verbosity'], desc: 'Set the verbosity threshold. Messages with a higher verbosity will be ignored. Values:  - 0: generic output  - 1: error  - 2: warning  - 3: info  - 4: debug', type: 'number', default: '3', env: 'LLAMA_LOG_VERBOSITY', enabled: false, value: '3' },
+                            { flag: '--log-prefix', desc: 'Enable prefix in log messages', type: 'bool', env: 'LLAMA_LOG_PREFIX', enabled: false, value: '' },
+                            { flag: '--log-timestamps', desc: 'Enable timestamps in log messages', type: 'bool', env: 'LLAMA_LOG_TIMESTAMPS', enabled: false, value: '' },
+                            { flag: '--show-timings', aliases: ['--no-show-timings'], desc: 'whether to show timing information after each response', type: 'bool', default: 'true', env: 'LLAMA_ARG_SHOW_TIMINGS', enabled: false, value: 'true' },
+                        ]
+                    },
+                    {
+                        name: 'Cache / Checkpoints',
+                        collapsed: true,
+                        options: [
+                            { flag: '-cl', aliases: ['--cache-list'], desc: 'show list of models in cache', type: 'bool', enabled: false, value: '' },
+                            { flag: '-cram', aliases: ['--cache-ram'], desc: 'set the maximum cache size in MiB', type: 'number', default: '8192', env: 'LLAMA_ARG_CACHE_RAM', moreInfoUrl: 'https://github.com/ggml-org/llama.cpp/pull/16391', enabled: false, value: '8192' },
+                            { flag: '--context-shift', aliases: ['--no-context-shift'], desc: 'whether to use context shift on infinite text generation', type: 'bool', default: 'disabled', env: 'LLAMA_ARG_CONTEXT_SHIFT', enabled: false, value: 'disabled' },
+                            { flag: '--cache-reuse', desc: 'min chunk size to attempt reusing from the cache via KV shifting  (card)', type: 'number', default: '0', env: 'LLAMA_ARG_CACHE_REUSE', enabled: false, value: '0' },
+                        ]
+                    },
+                    {
+                        name: 'Misc',
+                        collapsed: true,
+                        options: [
+                            { flag: '-h', aliases: ['--help', '--usage'], desc: 'print usage and exit', type: 'bool', enabled: false, value: '' },
+                            { flag: '--version', desc: 'show version and build info', type: 'bool', enabled: false, value: '' },
+                            { flag: '--license', desc: 'show source code license and dependencies', type: 'bool', enabled: false, value: '' },
+                            { flag: '--completion-bash', desc: 'print source-able bash completion script for llama.cpp', type: 'bool', enabled: false, value: '' },
+                            { flag: '-ot', aliases: ['--override-tensor'], desc: 'override tensor buffer type', type: 'string', env: 'LLAMA_ARG_OVERRIDE_TENSOR', placeholder: '<tensor name pattern>=<buffer type>', enabled: false, value: '' },
+                            { flag: '--override-kv', desc: 'advanced option to override model metadata by key. to specify multiple overrides, either use comma-separated values. types: int, float, bool, str. example: --override-kv tokenizer.ggml.add_bos_toke...', type: 'string', placeholder: 'KEY=TYPE:VALUE', enabled: false, value: '' },
+                            { flag: '--offline', desc: 'Offline mode: forces use of cache, prevents network access', type: 'bool', env: 'LLAMA_OFFLINE', enabled: false, value: '' },
+                            { flag: '--spm-infill', desc: 'use Suffix/Prefix/Middle pattern for infill (instead of Prefix/Suffix/Middle) as some models prefer this.', type: 'bool', default: 'disabled', enabled: false, value: 'disabled' },
+                            { flag: '--embd-gemma-default', desc: 'use default EmbeddingGemma model (note: can download weights from the internet)', type: 'bool', enabled: false, value: '' },
+                        ]
+                    },
+                    {
+                        name: 'Other',
+                        collapsed: true,
+                        options: [
+                            { flag: '-sps', aliases: ['--slot-prompt-similarity'], desc: 'how much the prompt of a request must match the prompt of a slot in order to use that slot', type: 'number', default: '0.10', enabled: false, value: '0.10' },
+                            { flag: '-td', aliases: ['--threads-draft'], desc: 'number of threads to use during generation', type: 'number', default: 'same', enabled: false, value: 'same' },
+                            { flag: '-tbd', aliases: ['--threads-batch-draft'], desc: 'number of threads to use during batch and prompt processing', type: 'number', default: 'same', enabled: false, value: 'same' },
+                            { flag: '-mv', aliases: ['--model-vocoder'], desc: 'vocoder model for audio generation', type: 'number', default: 'unused', enabled: false, value: 'unused' },
+                            { flag: '--tts-use-guide-tokens', desc: 'Use guide tokens to improve TTS word recall', type: 'bool', enabled: false, value: '' },
+                        ]
+                    },
+                    ],
+
+                getOutput() {
+                    switch (this.outputTab) {
+                        case 'env': return this.buildEnvVars();
+                        case 'docker': return this.buildDockerfile();
+                        default: return this.buildCommand();
+                    }
+                },
+
+                buildCommand() {
+                    let parts = ['llama-cli'];
+
+                    for (const domain of this.domains) {
+                        for (const opt of domain.options) {
+                            if (!opt.enabled) continue;
+
+                            if (opt.type === 'bool') {
+                                parts.push(opt.flag);
+                            } else if (opt.value && opt.value.trim() !== '') {
+                                const val = opt.value.trim();
+                                if (val.includes(' ')) {
+                                    parts.push(`${opt.flag} "${val}"`);
+                                } else {
+                                    parts.push(`${opt.flag} ${val}`);
+                                }
+                            }
+                        }
+                    }
+
+                    switch (this.outputFormat) {
+                        case 'oneline':
+                            return parts.join(' ');
+                        case 'cmd':
+                            // Windows CMD uses ^ for line continuation
+                            return parts.join(' ^\n    ');
+                        case 'powershell':
+                            // PowerShell uses ` for line continuation
+                            return parts.join(' `\n    ');
+                        default: // bash
+                            return parts.join(' \\\n    ');
+                    }
+                },
+
+                buildEnvVars() {
+                    const lines = ['# Environment variables for llama.cpp', ''];
+
+                    for (const domain of this.domains) {
+                        for (const opt of domain.options) {
+                            if (!opt.enabled || !opt.env) continue;
+
+                            let val = '';
+                            if (opt.type === 'bool') {
+                                val = '1';
+                            } else if (opt.value && opt.value.trim() !== '') {
+                                val = opt.value.trim();
+                            }
+
+                            if (val) {
+                                lines.push(`export ${opt.env}="${val}"`);
+                            }
+                        }
+                    }
+
+                    if (lines.length === 2) {
+                        return '# No options with environment variables selected';
+                    }
+
+                    return lines.join('\n');
+                },
+
+                buildDockerfile() {
+                    const parts = [];
+                    const envVars = [];
+
+                    for (const domain of this.domains) {
+                        for (const opt of domain.options) {
+                            if (!opt.enabled) continue;
+
+                            if (opt.type === 'bool') {
+                                parts.push(opt.flag);
+                                if (opt.env) envVars.push(`${opt.env}=1`);
+                            } else if (opt.value && opt.value.trim() !== '') {
+                                const val = opt.value.trim();
+                                // Skip model path for Docker - will be mounted
+                                if (opt.flag === '-m') {
+                                    parts.push(`${opt.flag} /models/model.gguf`);
+                                } else if (val.includes(' ')) {
+                                    parts.push(`${opt.flag} "${val}"`);
+                                } else {
+                                    parts.push(`${opt.flag} ${val}`);
+                                }
+                                if (opt.env) envVars.push(`${opt.env}="${val}"`);
+                            }
+                        }
+                    }
+
+                    let dockerfile = `# Dockerfile for llama.cpp
+# Build: docker build -t llama-cli .
+# Run:   docker run -v /path/to/models:/models llama-cli
+
+FROM ghcr.io/ggml-org/llama.cpp:full
+
+`;
+                    if (envVars.length > 0) {
+                        dockerfile += '# Environment variables\n';
+                        dockerfile += envVars.map(e => `ENV ${e}`).join('\n');
+                        dockerfile += '\n\n';
+                    }
+
+                    dockerfile += `# Default command
+ENTRYPOINT ["llama-cli"]
+CMD [${parts.slice(1).map(p => `"${p.replace(/"/g, '\\"')}"`).join(', ')}]
+`;
+                    return dockerfile;
+                },
+
+                getActiveCount(domain) {
+                    return domain.options.filter(o => o.enabled).length;
+                },
+
+                matchesSearch(opt) {
+                    if (!this.search) return true;
+                    const s = this.search.toLowerCase();
+                    return opt.flag.toLowerCase().includes(s) ||
+                           opt.desc.toLowerCase().includes(s) ||
+                           (opt.env && opt.env.toLowerCase().includes(s));
+                },
+
+                domainHasMatches(domain) {
+                    if (!this.search) return true;
+                    return domain.options.some(o => this.matchesSearch(o));
+                },
+
+                applyPreset(preset) {
+                    // Reset all options first
+                    for (const domain of this.domains) {
+                        for (const opt of domain.options) {
+                            opt.enabled = false;
+                        }
+                    }
+
+                    // Apply preset settings
+                    for (const [flag, settings] of Object.entries(preset.settings)) {
+                        for (const domain of this.domains) {
+                            const opt = domain.options.find(o => o.flag === flag);
+                            if (opt) {
+                                opt.enabled = settings.enabled;
+                                if (settings.value !== undefined) {
+                                    opt.value = settings.value;
+                                }
+                            }
+                        }
+                    }
+
+                    this.activePreset = preset.name;
+                    this._v++;
+                },
+
+                resetAll() {
+                    for (const domain of this.domains) {
+                        for (const opt of domain.options) {
+                            opt.enabled = false;
+                        }
+                    }
+                    this.activePreset = null;
+                    this._v++;
+                },
+
+                copyOutput() {
+                    const text = this.getOutput();
+                    navigator.clipboard.writeText(text);
+                    this.showToast = true;
+                    setTimeout(() => this.showToast = false, 2000);
+                },
+
+                parseImport() {
+                    // Reset all options first
+                    this.resetAll();
+
+                    let input = this.importText.trim();
+
+                    // Detect Docker Compose YAML format (lines starting with "- ")
+                    const yamlLines = input.split('\n').filter(l => l.trim().startsWith('- '));
+                    if (yamlLines.length > 0) {
+                        // Extract values from YAML array format
+                        input = yamlLines
+                            .map(l => l.trim().replace(/^-\s*/, '').replace(/^["']|["']$/g, ''))
+                            .join(' ');
+                    }
+
+                    const cmd = input
+                        .replace(/\\\n/g, ' ')  // Handle line continuations (bash)
+                        .replace(/`\n/g, ' ')   // PowerShell
+                        .replace(/\^\n/g, ' ')  // Windows CMD
+                        .trim();
+
+                    // Tokenize - handle quoted strings
+                    const tokens = [];
+                    let current = '';
+                    let inQuote = false;
+                    let quoteChar = '';
+
+                    for (let i = 0; i < cmd.length; i++) {
+                        const c = cmd[i];
+                        if ((c === '"' || c === "'") && !inQuote) {
+                            inQuote = true;
+                            quoteChar = c;
+                        } else if (c === quoteChar && inQuote) {
+                            inQuote = false;
+                            quoteChar = '';
+                        } else if (c === ' ' && !inQuote) {
+                            if (current) tokens.push(current);
+                            current = '';
+                        } else {
+                            current += c;
+                        }
+                    }
+                    if (current) tokens.push(current);
+
+                    // Build a map of all flags (including aliases) to their options
+                    const flagMap = {};
+                    for (const domain of this.domains) {
+                        for (const opt of domain.options) {
+                            flagMap[opt.flag] = opt;
+                            if (opt.aliases) {
+                                for (const alias of opt.aliases) {
+                                    flagMap[alias] = opt;
+                                }
+                            }
+                        }
+                    }
+
+                    // Parse tokens
+                    let matched = 0;
+                    for (let i = 0; i < tokens.length; i++) {
+                        const token = tokens[i];
+
+                        // Skip non-flag tokens (like 'llama-cli')
+                        if (!token.startsWith('-')) continue;
+
+                        // Check for = syntax (e.g., --temp=0.7)
+                        const eqIdx = token.indexOf('=');
+                        let flag = eqIdx > 0 ? token.substring(0, eqIdx) : token;
+                        let value = eqIdx > 0 ? token.substring(eqIdx + 1) : null;
+
+                        // Find the option
+                        const opt = flagMap[flag];
+                        if (!opt) continue;
+
+                        opt.enabled = true;
+                        matched++;
+
+                        // Get value if needed
+                        if (opt.type !== 'bool') {
+                            if (value === null && i + 1 < tokens.length && !tokens[i + 1].startsWith('-')) {
+                                value = tokens[++i];
+                            }
+                            if (value !== null) {
+                                opt.value = value;
+                            }
+                        }
+                    }
+
+                    this._v++;
+                    this.activePreset = null;
+                    this.importResult = `Imported ${matched} option${matched !== 1 ? 's' : ''}`;
+                    setTimeout(() => this.importResult = '', 3000);
+                }
+            };
+        }
+    </script>
+</body>
+</html>
